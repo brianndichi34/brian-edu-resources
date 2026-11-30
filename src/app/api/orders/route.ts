@@ -1,0 +1,137 @@
+import { NextRequest, NextResponse } from "next/server";
+import { z } from "zod";
+import prisma from "@/lib/prisma";
+import { generateOrderNumber } from "@/lib/utils";
+import { initiateStkPush } from "@/lib/mpesa";
+import { auth } from "@/lib/auth";
+
+const createOrderSchema = z.object({
+  email: z.string().email(),
+  phone: z.string().min(9).max(15),
+  items: z
+    .array(
+      z.object({
+        documentId: z.string(),
+        quantity: z.number().int().min(1).default(1),
+      })
+    )
+    .min(1),
+});
+
+export async function POST(req: NextRequest) {
+  try {
+    const session = await auth();
+    const body = await req.json();
+    const parsed = createOrderSchema.safeParse(body);
+
+    if (!parsed.success) {
+      return NextResponse.json(
+        { error: "Invalid request", details: parsed.error.flatten() },
+        { status: 400 }
+      );
+    }
+
+    const { email, phone, items } = parsed.data;
+
+    // Fetch documents and calculate total
+    const documentIds = items.map((i) => i.documentId);
+    const documents = await prisma.document.findMany({
+      where: { id: { in: documentIds }, isActive: true },
+    });
+
+    if (documents.length !== documentIds.length) {
+      return NextResponse.json(
+        { error: "One or more documents not found or inactive" },
+        { status: 400 }
+      );
+    }
+
+    const priceMap = new Map(documents.map((d) => [d.id, d.price]));
+    let totalAmount = 0;
+    const orderItemsData = items.map((item) => {
+      const price = priceMap.get(item.documentId)!;
+      totalAmount += price * item.quantity;
+      return {
+        documentId: item.documentId,
+        price,
+        quantity: item.quantity,
+      };
+    });
+
+    const orderNumber = generateOrderNumber();
+
+    const order = await prisma.order.create({
+      data: {
+        orderNumber,
+        userId: session?.user?.id,
+        email: email.toLowerCase(),
+        phone,
+        totalAmount,
+        status: "PENDING",
+        items: {
+          create: orderItemsData,
+        },
+        payment: {
+          create: {
+            amount: totalAmount,
+            status: "PENDING",
+            method: "MPESA",
+            mpesaPhone: phone,
+          },
+        },
+      },
+      include: { payment: true },
+    });
+
+    // Initiate STK Push
+    try {
+      const stk = await initiateStkPush({
+        phone,
+        amount: totalAmount,
+        accountReference: orderNumber,
+        transactionDesc: "BrianEduDocs",
+      });
+
+      await prisma.payment.update({
+        where: { id: order.payment!.id },
+        data: {
+          checkoutRequestId: stk.CheckoutRequestID,
+          merchantRequestId: stk.MerchantRequestID,
+        },
+      });
+
+      return NextResponse.json({
+        success: true,
+        orderId: order.id,
+        orderNumber: order.orderNumber,
+        checkoutRequestId: stk.CheckoutRequestID,
+        customerMessage: stk.CustomerMessage,
+      });
+    } catch (stkError: unknown) {
+      console.error("[orders] STK failed", stkError);
+      const message = stkError instanceof Error ? stkError.message : "Please try again";
+      await prisma.order.update({
+        where: { id: order.id },
+        data: { status: "FAILED" },
+      });
+      await prisma.payment.update({
+        where: { id: order.payment!.id },
+        data: { status: "FAILED", resultDesc: message },
+      });
+
+      return NextResponse.json(
+        {
+          error: "Failed to initiate M-Pesa payment",
+          message,
+        },
+        { status: 502 }
+      );
+    }
+  } catch (error) {
+    console.error("[api/orders]", error);
+    return NextResponse.json(
+      { error: "Failed to create order" },
+      { status: 500 }
+    );
+  }
+}
