@@ -46,6 +46,10 @@ Pay with Safaricom M-Pesa (STK Push), receive documents by email, and manage eve
 - Order history & purchased documents
 - Profile management
 
+The login page includes a first-time admin setup option only when no administrator exists. Set
+`ADMIN_SETUP_KEY` in production to require an additional bootstrap key; once the first admin is
+created, the setup option closes automatically.
+
 ### Admin dashboard (to be completed)
 - CRUD for documents (upload PDF/DOCX via Cloudinary)
 - Manage categories, grades, subjects
