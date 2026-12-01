@@ -60,7 +60,7 @@ export async function POST(req: NextRequest) {
       }
     }
 
-    if (isSuccess && amount !== undefined && amount !== payment.amount) {
+    if (isSuccess && amount !== payment.amount) {
       console.error("[mpesa-callback] payment amount mismatch", {
         expected: payment.amount,
         received: amount,
