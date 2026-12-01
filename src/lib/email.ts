@@ -5,7 +5,7 @@ const resend = process.env.RESEND_API_KEY
   ? new Resend(process.env.RESEND_API_KEY)
   : null;
 
-const FROM = process.env.EMAIL_FROM || "Brian Edu Resources <noreply@brianeduresources.co.ke>";
+const FROM = process.env.EMAIL_FROM || "BRIAN TECH <noreply@briantech.aclclouds.online>";
 
 export async function sendOrderConfirmationEmail(params: {
   to: string;

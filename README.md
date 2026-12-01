@@ -120,7 +120,7 @@ Fill in:
 
 - `DATABASE_URL` – Neon Postgres connection string
 - `AUTH_SECRET` – `openssl rand -base64 32`
-- `RESEND_API_KEY` + `EMAIL_FROM`
+- `RESEND_API_KEY` + `EMAIL_FROM` (verified sender: `BRIAN TECH <noreply@briantech.aclclouds.online>`)
 - Cloudinary keys (optional at first)
 - Daraja sandbox credentials (from developer.safaricom.co.ke)
 
