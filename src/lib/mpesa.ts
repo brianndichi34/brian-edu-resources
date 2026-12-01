@@ -6,8 +6,10 @@
  *   - "CustomerBuyGoodsOnline" → Till / Buy Goods
  */
 
+import { getDarajaEnvironment, getDarajaShortcode, getDarajaTransactionType } from "@/lib/payment-config";
+
 const DARAJA_BASE =
-  process.env.DARAJA_ENV === "production"
+  getDarajaEnvironment() === "production"
     ? "https://api.safaricom.co.ke"
     : "https://sandbox.safaricom.co.ke";
 
@@ -69,14 +71,13 @@ export interface StkPushResult {
 export async function initiateStkPush(
   params: StkPushParams
 ): Promise<StkPushResult> {
-  const shortcode = process.env.DARAJA_SHORTCODE;
+  const shortcode = getDarajaShortcode();
   const passkey = process.env.DARAJA_PASSKEY;
   const callbackUrl = process.env.DARAJA_CALLBACK_URL;
 
   // Support both Paybill and Till
   // Default to Till (Buy Goods) as requested. Change via env if needed.
-  const transactionType =
-    process.env.DARAJA_TRANSACTION_TYPE || "CustomerBuyGoodsOnline";
+  const transactionType = getDarajaTransactionType();
 
   if (!shortcode || !passkey || !callbackUrl) {
     throw new Error("Daraja STK configuration incomplete");
@@ -129,7 +130,7 @@ export async function initiateStkPush(
 }
 
 export async function queryStkStatus(checkoutRequestId: string) {
-  const shortcode = process.env.DARAJA_SHORTCODE!;
+  const shortcode = getDarajaShortcode();
   const passkey = process.env.DARAJA_PASSKEY!;
   const token = await getAccessToken();
   const timestamp = getTimestamp();

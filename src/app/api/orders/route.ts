@@ -4,10 +4,12 @@ import prisma from "@/lib/prisma";
 import { generateOrderNumber } from "@/lib/utils";
 import { initiateStkPush } from "@/lib/mpesa";
 import { auth } from "@/lib/auth";
+import { MPESA_SEND_MONEY_NUMBER } from "@/lib/payment-config";
 
 const createOrderSchema = z.object({
   email: z.string().email(),
   phone: z.string().min(9).max(15),
+  paymentMethod: z.enum(["STK", "SEND_MONEY"]).default("STK"),
   items: z
     .array(
       z.object({
@@ -38,7 +40,7 @@ export async function POST(req: NextRequest) {
       );
     }
 
-    const { email, phone, items } = parsed.data;
+    const { email, phone, items, paymentMethod } = parsed.data;
 
     // Fetch documents and calculate total
     const documentIds = items.map((i) => i.documentId);
@@ -82,7 +84,7 @@ export async function POST(req: NextRequest) {
           create: {
             amount: totalAmount,
             status: "PENDING",
-            method: "MPESA",
+            method: paymentMethod === "SEND_MONEY" ? "MPESA_SEND_MONEY" : "MPESA_STK",
             mpesaPhone: phone,
           },
         },
@@ -90,7 +92,19 @@ export async function POST(req: NextRequest) {
       include: { payment: true },
     });
 
-    // Initiate STK Push
+    if (paymentMethod === "SEND_MONEY") {
+      return NextResponse.json({
+        success: true,
+        manualPayment: true,
+        orderId: order.id,
+        orderNumber: order.orderNumber,
+        paymentNumber: MPESA_SEND_MONEY_NUMBER,
+        amount: totalAmount,
+        message: `Send KES ${totalAmount} to ${MPESA_SEND_MONEY_NUMBER}. The administrator will confirm the order after verifying the payment.`,
+      });
+    }
+
+    // Initiate automatic STK Push
     try {
       const stk = await initiateStkPush({
         phone,

@@ -125,6 +125,8 @@ Fill in:
 - `ADMIN_SETUP_KEY` – a long random key for first-admin setup from the login page
 - `CRON_SECRET` – secret used by the scheduled materials refresh
 - `AUTO_RESOURCE_PRICE_KES` – default price for generated materials (admin can override it)
+- `DARAJA_TILL_NUMBER` or `DARAJA_SHORTCODE` – live Till/Paybill number
+- `NEXT_PUBLIC_MPESA_SEND_MONEY_NUMBER` – manual Send Money fallback (defaults to `0717276195`)
 - Cloudinary keys for direct admin uploads (or provide a hosted file URL)
 - Daraja sandbox credentials (from developer.safaricom.co.ke)
 
@@ -177,16 +179,19 @@ Open http://localhost:3000
 **Never** unlock downloads on frontend “success” messages alone.
 
 Administrators can pause new checkouts from `/admin`. The M-Pesa callback remains the source of
-truth for automatic fulfillment; manual order status actions are available for operational recovery.
+truth for automatic fulfillment. Checkout also offers Send Money to `0717276195` by default; when
+the administrator verifies a manual payment and clicks **Confirm paid**, the system creates secure
+download tokens and sends the order confirmation email.
 
 ---
 
 ## Adding Documents (Admin)
 
 1. Sign in as an administrator and open `/admin`.
-2. Use **Refresh now** to generate original Grade 7–9 CBC-aligned draft packs, or wait for the daily Vercel Cron refresh.
-3. Review generated drafts against the current KICD curriculum design and school assessment plan.
-4. Use the upload form to publish reviewed PDF/DOCX files. Cloudinary variables are required for direct uploads; a hosted URL can be supplied when Cloudinary is unavailable.
+2. Select Grade 7, 8, or 9 and use **Generate selected materials** to generate original CBC-aligned draft packs, or wait for the daily Vercel Cron refresh.
+3. Open the **Automatically generated materials** library in `/admin` to review and open each generated draft.
+4. Review generated drafts against the current KICD curriculum design and school assessment plan.
+5. Use the upload form to publish reviewed PDF/DOCX files. Cloudinary variables are required for direct uploads; a hosted URL can be supplied when Cloudinary is unavailable.
 
 The source registry is documented in [`docs/cbc-sources.md`](docs/cbc-sources.md). The generator uses public KICD and KNEC references as alignment metadata and does not claim that generated content is an official KICD or KNEC publication.
 

@@ -2,9 +2,11 @@
 
 import { useEffect, useState } from "react";
 import { GENERATED_GRADES } from "@/lib/cbc-catalog";
+import Link from "next/link";
 
 type Option = { id: string; name: string; slug?: string };
 type Order = { id: string; orderNumber: string; email: string; totalAmount: number; status: string; items: { document: { title: string } }[] };
+type GeneratedMaterial = { id: string; title: string; slug: string; price: number; isActive: boolean; lastRefreshedAt: string | null; grade: { name: string }; subject: { name: string } | null; category: { name: string } };
 
 const generatedGradeLabels: Record<string, string> = {
   "grade-7": "Grade 7",
@@ -12,7 +14,7 @@ const generatedGradeLabels: Record<string, string> = {
   "grade-9": "Grade 9",
 };
 
-export function AdminConsole({ categories, grades, subjects }: { categories: Option[]; grades: Option[]; subjects: Option[] }) {
+export function AdminConsole({ categories, grades, subjects, generatedMaterials }: { categories: Option[]; grades: Option[]; subjects: Option[]; generatedMaterials: GeneratedMaterial[] }) {
   const [notice, setNotice] = useState("");
   const [error, setError] = useState("");
   const [busy, setBusy] = useState(false);
@@ -159,6 +161,14 @@ export function AdminConsole({ categories, grades, subjects }: { categories: Opt
           <button type="submit" className="btn-primary md:col-span-2">Upload and publish</button>
         </form>
         {categories.length === 0 || grades.length === 0 ? <p className="mt-3 text-sm font-medium text-rose-700">The catalog could not be initialized. Refresh the page and check the production database connection.</p> : <p className="mt-3 text-xs text-slate-500">{categories.length} categories, {grades.length} grades and {subjects.length} learning areas available.</p>}
+      </section>
+
+      <section className="card overflow-hidden">
+        <div className="flex flex-col gap-2 border-b border-slate-200 p-6 sm:flex-row sm:items-end sm:justify-between">
+          <div><p className="text-xs font-bold uppercase tracking-wider text-teal-600">Generated library</p><h2 className="mt-2 text-xl font-bold">Automatically generated materials</h2><p className="mt-2 text-sm text-slate-600">Open and review the CBC drafts currently stored in the marketplace.</p></div>
+          <span className="text-sm font-semibold text-slate-500">{generatedMaterials.length} stored</span>
+        </div>
+        {generatedMaterials.length === 0 ? <div className="p-6 text-sm text-slate-600">No generated materials are stored yet. Select Grade 7–9 above and click <strong>Generate selected materials</strong>.</div> : <div className="grid gap-3 p-5 sm:grid-cols-2 lg:grid-cols-3">{generatedMaterials.map((material) => <div key={material.id} className="rounded-xl border border-slate-200 p-4"><div className="flex flex-wrap gap-1.5"><span className="rounded-full bg-teal-50 px-2 py-0.5 text-xs font-semibold text-teal-800">{material.grade.name}</span><span className="rounded-full bg-orange-50 px-2 py-0.5 text-xs font-semibold text-orange-800">{material.category.name}</span></div><h3 className="mt-3 line-clamp-2 font-semibold text-slate-900">{material.title}</h3><p className="mt-1 text-sm text-slate-500">{material.subject?.name || "All learning areas"} · KES {material.price.toLocaleString("en-KE")}</p><p className="mt-2 text-xs text-slate-400">{material.lastRefreshedAt ? `Refreshed ${new Date(material.lastRefreshedAt).toLocaleDateString("en-KE")}` : "Not refreshed yet"}</p><Link href={`/documents/${material.slug}`} className="mt-3 inline-flex text-sm font-semibold text-teal-700 hover:text-teal-900">Open material →</Link></div>)}</div>}
       </section>
 
       <section className="card overflow-hidden">
