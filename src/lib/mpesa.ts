@@ -77,6 +77,12 @@ export interface StkPushResult {
   CustomerMessage: string;
 }
 
+function describeStkFailure(data: Record<string, unknown> | null, status: number) {
+  const responseCode = data?.ResponseCode ? `ResponseCode ${data.ResponseCode}` : `HTTP ${status}`;
+  const detail = data?.errorMessage || data?.ResponseDescription || data?.CustomerMessage || "Safaricom did not accept the STK request";
+  return sanitizePaymentError(`Daraja STK request failed (${responseCode}): ${detail}`);
+}
+
 export async function initiateStkPush(
   params: StkPushParams
 ): Promise<StkPushResult> {
@@ -124,6 +130,14 @@ export async function initiateStkPush(
     TransactionDesc: params.transactionDesc.slice(0, 13),
   };
 
+  console.info("[mpesa] initiating STK push", {
+    environment: getDarajaEnvironment(),
+    transactionType,
+    shortcodeSuffix: shortcode.slice(-3),
+    phoneSuffix: phone.slice(-4),
+    amount: body.Amount,
+  });
+
   const res = await fetch(
     `${DARAJA_BASE}/mpesa/stkpush/v1/processrequest`,
     {
@@ -133,15 +147,14 @@ export async function initiateStkPush(
         "Content-Type": "application/json",
       },
       body: JSON.stringify(body),
+      signal: AbortSignal.timeout(30000),
     }
   );
 
   const data = await res.json().catch(() => null);
 
-  if (!res.ok || !data || data.ResponseCode !== "0") {
-    throw new Error(
-      sanitizePaymentError(data?.errorMessage || data?.ResponseDescription || `Daraja STK request failed (${res.status})`)
-    );
+  if (!res.ok || !data || data.ResponseCode !== "0" || !data.CheckoutRequestID || !data.MerchantRequestID) {
+    throw new Error(describeStkFailure(data, res.status));
   }
 
   return data as StkPushResult;

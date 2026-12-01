@@ -57,7 +57,7 @@ export function BuyNow({ documentId, price }: { documentId: string; price: numbe
       return;
     }
     setOrderId(data.orderId);
-    setMessage(`STK Push sent. Approve ${formatKES(price)} on your phone, then keep this page open.`);
+    setMessage(data.customerMessage || `STK Push sent. Approve ${formatKES(price)} on your phone, then keep this page open.`);
   }
 
   const finished = Boolean(orderId || manualOrder);
