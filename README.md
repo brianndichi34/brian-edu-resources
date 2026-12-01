@@ -135,9 +135,10 @@ npx prisma db push
 npm run db:seed
 ```
 
-Run `npx prisma db push` against the production database after deploying schema changes. The
-temporary-password flow requires the new `registration_invites` table before `/api/auth/register/request`
-and `/api/auth/register/complete` can create accounts.
+Vercel now runs the additive Prisma schema sync automatically during its build whenever
+`DATABASE_URL` is available, so the temporary-password flow can create the new
+`registration_invites` table during deployment. If a deployment was built before this hook was
+added, run `npm run db:deploy` once using the production `DATABASE_URL`.
 
 If registration shows a generic failure, confirm that the Vercel deployment has `DATABASE_URL`,
 `RESEND_API_KEY`, and the verified `EMAIL_FROM` value, then run `npx prisma db push` using the same
