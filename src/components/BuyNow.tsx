@@ -45,6 +45,10 @@ export function BuyNow({ documentId, price }: { documentId: string; price: numbe
     setLoading(false);
     if (!response.ok) {
       setError(data.error || data.message || "Could not start payment.");
+      if (data.manualPaymentAvailable && data.orderNumber) {
+        setManualOrder(data.orderNumber);
+        setMessage(data.manualPaymentMessage || `Send the exact amount to ${MPESA_SEND_MONEY_NUMBER} and keep order ${data.orderNumber}.`);
+      }
       return;
     }
     if (data.manualPayment) {

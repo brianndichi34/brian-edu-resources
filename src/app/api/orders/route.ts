@@ -131,19 +131,20 @@ export async function POST(req: NextRequest) {
     } catch (stkError: unknown) {
       console.error("[orders] STK failed", stkError);
       const message = stkError instanceof Error ? stkError.message : "Please try again";
-      await prisma.order.update({
-        where: { id: order.id },
-        data: { status: "FAILED" },
-      });
       await prisma.payment.update({
         where: { id: order.payment!.id },
-        data: { status: "FAILED", resultDesc: message },
+        data: { status: "PENDING", resultDesc: message },
       });
 
       return NextResponse.json(
         {
-          error: "Failed to initiate M-Pesa payment",
+          error: "Automatic M-Pesa prompt could not be started.",
           message,
+          manualPaymentAvailable: true,
+          orderId: order.id,
+          orderNumber: order.orderNumber,
+          paymentNumber: MPESA_SEND_MONEY_NUMBER,
+          manualPaymentMessage: `You can send KES ${totalAmount} to ${MPESA_SEND_MONEY_NUMBER} instead. Keep order ${order.orderNumber}; an administrator will verify it and unlock the download.`,
         },
         { status: 502 }
       );
