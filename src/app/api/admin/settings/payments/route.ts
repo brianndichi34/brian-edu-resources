@@ -5,7 +5,7 @@ import { getDarajaEnvironment, getDarajaShortcode, getDarajaTransactionType, MPE
 export async function GET() {
   const { response } = await requireAdmin();
   if (response) return response;
-  const rows = await prisma.siteSetting.findMany({ where: { key: { in: ["payments_enabled", "auto_resource_price_kes"] } } });
+  const rows = await prisma.siteSetting.findMany({ where: { key: { in: ["payments_enabled", "auto_resource_price_kes", "mpesa_last_error", "mpesa_last_error_at"] } } });
   const settings = Object.fromEntries(rows.map((row) => [row.key, row.value]));
   const callbackUrl = process.env.DARAJA_CALLBACK_URL?.trim() || "";
   return NextResponse.json({
@@ -22,6 +22,8 @@ export async function GET() {
       callbackIsHttps: callbackUrl.startsWith("https://"),
       sendMoneyNumber: MPESA_SEND_MONEY_NUMBER,
     },
+    lastPaymentError: settings.mpesa_last_error || "",
+    lastPaymentErrorAt: settings.mpesa_last_error_at || null,
   });
 }
 export async function PATCH(req: NextRequest) {

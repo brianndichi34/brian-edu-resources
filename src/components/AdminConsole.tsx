@@ -24,6 +24,8 @@ export function AdminConsole({ categories, grades, subjects, generatedMaterials 
   const [autoPrice, setAutoPrice] = useState("50");
   const [selectedGrades, setSelectedGrades] = useState<string[]>([...GENERATED_GRADES]);
   const [daraja, setDaraja] = useState<DarajaDiagnostics | null>(null);
+  const [lastPaymentError, setLastPaymentError] = useState("");
+  const [lastPaymentErrorAt, setLastPaymentErrorAt] = useState<string | null>(null);
 
   async function load() {
     const [ordersResponse, settingsResponse] = await Promise.all([
@@ -36,6 +38,8 @@ export function AdminConsole({ categories, grades, subjects, generatedMaterials 
     setPaymentsEnabled(settings.paymentsEnabled !== false);
     setAutoPrice(String(settings.autoResourcePrice ?? 50));
     setDaraja(settings.daraja || null);
+    setLastPaymentError(settings.lastPaymentError || "");
+    setLastPaymentErrorAt(settings.lastPaymentErrorAt || null);
   }
 
   useEffect(() => {
@@ -106,6 +110,7 @@ export function AdminConsole({ categories, grades, subjects, generatedMaterials 
     <div className="space-y-8">
       {notice && <div className="auth-alert auth-alert-success" role="status">{notice}</div>}
       {error && <div className="auth-alert auth-alert-error" role="alert">{error}</div>}
+      {lastPaymentError && <div className="rounded-xl border border-rose-200 bg-rose-50 p-4 text-sm text-rose-900" role="alert"><p className="font-bold">Latest automatic M-Pesa error</p><p className="mt-1 break-words">{lastPaymentError}</p><p className="mt-2 text-xs text-rose-700">{lastPaymentErrorAt ? `Recorded ${new Date(lastPaymentErrorAt).toLocaleString("en-KE")}.` : "Recently recorded."} Check the Daraja readiness checklist below, correct the Vercel variable, then retry the automatic prompt.</p></div>}
 
       <div className="grid gap-5 lg:grid-cols-2">
         <section className="card p-6">

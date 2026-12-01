@@ -4,7 +4,7 @@ import prisma from "@/lib/prisma";
 import { generateOrderNumber } from "@/lib/utils";
 import { initiateStkPush } from "@/lib/mpesa";
 import { auth } from "@/lib/auth";
-import { MPESA_SEND_MONEY_NUMBER } from "@/lib/payment-config";
+import { MPESA_SEND_MONEY_NUMBER, sanitizePaymentError } from "@/lib/payment-config";
 
 const createOrderSchema = z.object({
   email: z.string().email(),
@@ -120,6 +120,7 @@ export async function POST(req: NextRequest) {
           merchantRequestId: stk.MerchantRequestID,
         },
       });
+      await prisma.siteSetting.upsert({ where: { key: "mpesa_last_error" }, update: { value: "" }, create: { key: "mpesa_last_error", value: "" } });
 
       return NextResponse.json({
         success: true,
@@ -131,15 +132,20 @@ export async function POST(req: NextRequest) {
     } catch (stkError: unknown) {
       console.error("[orders] STK failed", stkError);
       const message = stkError instanceof Error ? stkError.message : "Please try again";
+      const safeMessage = sanitizePaymentError(message);
       await prisma.payment.update({
         where: { id: order.payment!.id },
-        data: { status: "PENDING", resultDesc: message },
+        data: { status: "PENDING", resultDesc: safeMessage },
       });
+      await prisma.$transaction([
+        prisma.siteSetting.upsert({ where: { key: "mpesa_last_error" }, update: { value: safeMessage }, create: { key: "mpesa_last_error", value: safeMessage } }),
+        prisma.siteSetting.upsert({ where: { key: "mpesa_last_error_at" }, update: { value: new Date().toISOString() }, create: { key: "mpesa_last_error_at", value: new Date().toISOString() } }),
+      ]);
 
       return NextResponse.json(
         {
           error: "Automatic M-Pesa prompt could not be started.",
-          message,
+          message: safeMessage,
           manualPaymentAvailable: true,
           orderId: order.id,
           orderNumber: order.orderNumber,
