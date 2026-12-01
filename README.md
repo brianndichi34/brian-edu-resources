@@ -42,7 +42,7 @@ Pay with Safaricom M-Pesa (STK Push), receive documents by email, and manage eve
 - Order confirmation email with download links
 
 ### Customer account
-- Registration / Login
+- Two-step registration: request a one-time temporary password by email, then complete the account with name, phone, and a permanent password
 - Order history & purchased documents
 - Profile management
 
@@ -121,6 +121,7 @@ Fill in:
 - `DATABASE_URL` – Neon Postgres connection string
 - `AUTH_SECRET` – `openssl rand -base64 32`
 - `RESEND_API_KEY` + `EMAIL_FROM` (verified sender: `BRIAN TECH <noreply@briantech.aclclouds.online>`)
+- `ADMIN_SETUP_KEY` – a long random key for first-admin setup from the login page
 - Cloudinary keys (optional at first)
 - Daraja sandbox credentials (from developer.safaricom.co.ke)
 
@@ -130,6 +131,10 @@ Fill in:
 npx prisma db push
 npm run db:seed
 ```
+
+Run `npx prisma db push` against the production database after deploying schema changes. The
+temporary-password flow requires the new `registration_invites` table before `/api/auth/register/request`
+and `/api/auth/register/complete` can create accounts.
 
 This creates tables and seeds:
 

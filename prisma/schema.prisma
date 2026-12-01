@@ -295,6 +295,18 @@ model EmailNotification {
   @@map("email_notifications")
 }
 
+model RegistrationInvite {
+  id               String   @id @default(cuid())
+  email            String
+  temporaryHash    String
+  expiresAt        DateTime
+  usedAt           DateTime?
+  createdAt        DateTime @default(now())
+
+  @@index([email, expiresAt])
+  @@map("registration_invites")
+}
+
 model SiteSetting {
   id        String   @id @default(cuid())
   key       String   @unique

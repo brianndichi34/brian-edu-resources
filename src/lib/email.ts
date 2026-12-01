@@ -7,6 +7,67 @@ const resend = process.env.RESEND_API_KEY
 
 const FROM = process.env.EMAIL_FROM || "BRIAN TECH <noreply@briantech.aclclouds.online>";
 
+async function sendTransactionalEmail(params: {
+  to: string;
+  subject: string;
+  html: string;
+  type: string;
+}) {
+  await prisma.emailNotification.create({
+    data: {
+      to: params.to,
+      subject: params.subject,
+      body: params.html,
+      type: params.type,
+      status: resend ? "PENDING" : "SKIPPED_NO_API_KEY",
+    },
+  });
+
+  if (!resend) {
+    console.warn("[email] RESEND_API_KEY not set – email not sent");
+    return { success: false, reason: "no_api_key" as const };
+  }
+
+  try {
+    const result = await resend.emails.send({
+      from: FROM,
+      to: params.to,
+      subject: params.subject,
+      html: params.html,
+    });
+    await prisma.emailNotification.updateMany({
+      where: { to: params.to, subject: params.subject, status: "PENDING" },
+      data: { status: "SENT", sentAt: new Date() },
+    });
+    return { success: true, id: result.data?.id };
+  } catch (err: unknown) {
+    const errorMessage = err instanceof Error ? err.message : String(err);
+    await prisma.emailNotification.updateMany({
+      where: { to: params.to, subject: params.subject, status: "PENDING" },
+      data: { status: "FAILED", error: errorMessage },
+    });
+    console.error("[email] send failed", err);
+    return { success: false, error: errorMessage };
+  }
+}
+
+export async function sendTemporaryPasswordEmail(params: { to: string; temporaryPassword: string }) {
+  const subject = "Your Brian Edu Resources login details";
+  const html = `
+    <div style="font-family:system-ui,sans-serif;max-width:560px;margin:0 auto;padding:24px;color:#17383b;">
+      <div style="background:#0f766e;color:#fff;border-radius:16px;padding:24px;">
+        <p style="margin:0 0 8px;font-size:12px;letter-spacing:.12em;text-transform:uppercase;">Brian Edu Resources</p>
+        <h1 style="margin:0;font-size:24px;">Your portal access is ready</h1>
+      </div>
+      <p style="margin-top:24px;">Use the temporary password below to return to the registration page and create your account.</p>
+      <p style="font-size:24px;letter-spacing:.16em;font-weight:700;background:#f0fdf4;border:1px solid #bbf7d0;border-radius:12px;padding:16px;text-align:center;">${params.temporaryPassword}</p>
+      <p style="color:#64748b;font-size:13px;">This temporary password expires in 30 minutes and can be used once. If you did not request access, you can ignore this email.</p>
+      <p style="margin-top:28px;color:#64748b;font-size:13px;">BRIAN TECH · Kenyan CBC Educational Resources</p>
+    </div>
+  `;
+  return sendTransactionalEmail({ to: params.to, subject, html, type: "REGISTRATION_PASSWORD" });
+}
+
 export async function sendOrderConfirmationEmail(params: {
   to: string;
   orderNumber: string;
@@ -42,43 +103,5 @@ export async function sendOrderConfirmationEmail(params: {
     </div>
   `;
 
-  // Log notification
-  await prisma.emailNotification.create({
-    data: {
-      to: params.to,
-      subject,
-      body: html,
-      type: "ORDER_CONFIRMATION",
-      status: resend ? "PENDING" : "SKIPPED_NO_API_KEY",
-    },
-  });
-
-  if (!resend) {
-    console.warn("[email] RESEND_API_KEY not set – email not sent");
-    return { success: false, reason: "no_api_key" };
-  }
-
-  try {
-    const result = await resend.emails.send({
-      from: FROM,
-      to: params.to,
-      subject,
-      html,
-    });
-
-    await prisma.emailNotification.updateMany({
-      where: { to: params.to, subject, status: "PENDING" },
-      data: { status: "SENT", sentAt: new Date() },
-    });
-
-    return { success: true, id: result.data?.id };
-  } catch (err: unknown) {
-    const errorMessage = err instanceof Error ? err.message : String(err);
-    await prisma.emailNotification.updateMany({
-      where: { to: params.to, subject, status: "PENDING" },
-      data: { status: "FAILED", error: errorMessage },
-    });
-    console.error("[email] send failed", err);
-    return { success: false, error: errorMessage };
-  }
+  return sendTransactionalEmail({ to: params.to, subject, html, type: "ORDER_CONFIRMATION" });
 }
