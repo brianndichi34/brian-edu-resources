@@ -42,6 +42,11 @@ enum Term {
   FULL_YEAR
 }
 
+enum ResourceOrigin {
+  UPLOADED
+  GENERATED
+}
+
 model User {
   id            String    @id @default(cuid())
   name          String?
@@ -152,8 +157,13 @@ model Document {
   description   String?    @db.Text
   price         Int        // Price in KES (cents or whole shillings? Use whole KES)
   fileFormat    FileFormat @default(PDF)
-  fileUrl       String     // Cloudinary or storage URL (protected)
+  fileUrl       String?    // Cloudinary or storage URL; generated resources use generatedContent
   filePublicId  String?    // For Cloudinary management
+  generatedContent String? @db.Text
+  origin        ResourceOrigin @default(UPLOADED)
+  curriculumVersion String?
+  sourceUrls    String?    @db.Text
+  lastRefreshedAt DateTime?
   previewImage  String?
   fileSize      Int?       // bytes
   downloadCount Int        @default(0)

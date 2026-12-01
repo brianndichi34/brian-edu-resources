@@ -21,6 +21,9 @@ export default async function DocumentsPage({
   searchParams: Promise<SearchParams>;
 }) {
   const params = await searchParams;
+  if (!process.env.DATABASE_URL) {
+    return <div className="mx-auto max-w-3xl px-4 py-16 text-center sm:px-6"><div className="card p-10"><h1 className="text-2xl font-bold text-slate-900">Resources are being connected</h1><p className="mt-3 text-slate-600">The administrator needs to add the production database before the CBC marketplace catalogue can load.</p></div></div>;
+  }
   const q = params.q?.trim();
   const category = params.category;
   const grade = params.grade;

@@ -50,12 +50,13 @@ The login page includes a first-time admin setup option only when no administrat
 `ADMIN_SETUP_KEY` in production to require an additional bootstrap key; once the first admin is
 created, the setup option closes automatically.
 
-### Admin dashboard (to be completed)
-- CRUD for documents (upload PDF/DOCX via Cloudinary)
-- Manage categories, grades, subjects
-- View orders & payments
-- Featured resources
-- Sales overview
+### Admin dashboard
+- Refresh original Grade 7–9 CBC-aligned lesson-plan and assessment drafts
+- Scheduled daily refresh through Vercel Cron, protected by `CRON_SECRET`
+- Upload and publish PDF/DOCX materials through Cloudinary, or register a hosted file URL
+- Set generated-resource pricing and pause/resume new online payments
+- Review recent orders and confirm, cancel, or refund-status orders
+- Generated resources store KICD/KNEC source links and a teacher-review disclaimer
 
 ### Security
 - Server-side payment verification only
@@ -122,7 +123,9 @@ Fill in:
 - `AUTH_SECRET` – `openssl rand -base64 32`
 - `RESEND_API_KEY` + `EMAIL_FROM` (verified sender: `BRIAN TECH <noreply@briantech.aclclouds.online>`)
 - `ADMIN_SETUP_KEY` – a long random key for first-admin setup from the login page
-- Cloudinary keys (optional at first)
+- `CRON_SECRET` – secret used by the scheduled materials refresh
+- `AUTO_RESOURCE_PRICE_KES` – default price for generated materials (admin can override it)
+- Cloudinary keys for direct admin uploads (or provide a hosted file URL)
 - Daraja sandbox credentials (from developer.safaricom.co.ke)
 
 ### 3. Database
@@ -166,16 +169,19 @@ Open http://localhost:3000
 
 **Never** unlock downloads on frontend “success” messages alone.
 
+Administrators can pause new checkouts from `/admin`. The M-Pesa callback remains the source of
+truth for automatic fulfillment; manual order status actions are available for operational recovery.
+
 ---
 
 ## Adding Documents (Admin)
 
-1. Upload PDF/DOCX to Cloudinary (or your storage).
-2. Create a `Document` record via admin UI or Prisma Studio with:
-   - title, slug, price (KES), fileUrl, categoryId, gradeId, term, etc.
-3. Set `isActive = true` and optionally `isFeatured = true`.
+1. Sign in as an administrator and open `/admin`.
+2. Use **Refresh now** to generate original Grade 7–9 CBC-aligned draft packs, or wait for the daily Vercel Cron refresh.
+3. Review generated drafts against the current KICD curriculum design and school assessment plan.
+4. Use the upload form for reviewed PDF/DOCX files. Cloudinary variables are required for direct uploads; a hosted URL can be supplied when Cloudinary is unavailable.
 
-Bulk import can be added with a CSV + script.
+The source registry is documented in [`docs/cbc-sources.md`](docs/cbc-sources.md). The generator uses public KICD and KNEC references as alignment metadata and does not claim that generated content is an official KICD or KNEC publication.
 
 ---
 
@@ -187,31 +193,16 @@ Bulk import can be added with a CSV + script.
 4. Set `AUTH_URL` and `NEXT_PUBLIC_SITE_URL` to your production domain.
 5. Set `DARAJA_CALLBACK_URL` to `https://your-domain.vercel.app/api/payments/mpesa/callback`.
 6. Deploy.
-7. Run migrations / seed against the production database (or use Prisma Accelerate / Neon branching).
+7. Run `npx prisma db push` and `npm run db:seed` against the production database (or use Prisma Accelerate / Neon branching).
+8. Add `CRON_SECRET` in Vercel. The `vercel.json` schedule calls `/api/cron/refresh-materials` daily.
 
 Recommended: Neon serverless Postgres + Vercel.
 
 ---
 
-## Remaining Work (to reach 100%)
+## Further hardening options
 
-The scaffold provides the architecture, data model, core APIs and UI. Complete these for production:
-
-1. **Document detail page** (`/documents/[slug]`) – add to cart / buy now.
-2. **Cart** – client-side (localStorage) or server-side cart items table (already in schema).
-3. **Checkout page** – collect email/phone, call order + STK API.
-4. **Payment callback route** – already designed in `lib/mpesa.ts`; implement the handler that:
-   - Finds payment by CheckoutRequestID
-   - Verifies ResultCode === 0
-   - Updates Order + Payment
-   - Creates Download records
-   - Triggers email
-5. **Download route** – `/api/downloads/[token]` that streams the file after validating token + order status.
-6. **Admin UI** – protect with `role === ADMIN`, CRUD forms for documents, order list, basic reports.
-7. **Registration / Login pages** – use the existing NextAuth credentials provider.
-8. **Cloudinary upload helper** for admin document uploads.
-9. **Rate limiting** on auth and payment endpoints (e.g. Upstash).
-10. **Sitemap + robots.txt** generation.
+The core admin, content refresh, checkout, callback, download, and upload workflows are implemented. For a larger production operation, add rate limiting on auth and payment endpoints, automated PDF rendering for generated HTML drafts, and sitemap/robots generation.
 
 ---
 

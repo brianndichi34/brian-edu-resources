@@ -20,7 +20,14 @@ const createOrderSchema = z.object({
 
 export async function POST(req: NextRequest) {
   try {
+    if (!process.env.DATABASE_URL) {
+      return NextResponse.json({ error: "Payments are not configured yet. The portal administrator must add DATABASE_URL and Daraja credentials." }, { status: 503 });
+    }
     const session = await auth();
+    const paymentSetting = await prisma.siteSetting.findUnique({ where: { key: "payments_enabled" } });
+    if (paymentSetting?.value === "false") {
+      return NextResponse.json({ error: "Online payments are temporarily paused by the administrator. Please try again later." }, { status: 503 });
+    }
     const body = await req.json();
     const parsed = createOrderSchema.safeParse(body);
 

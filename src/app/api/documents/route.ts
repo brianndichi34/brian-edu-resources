@@ -4,6 +4,9 @@ import prisma from "@/lib/prisma";
 
 export async function GET(req: NextRequest) {
   try {
+    if (!process.env.DATABASE_URL) {
+      return NextResponse.json({ error: "The document catalogue is not configured yet. Add DATABASE_URL." }, { status: 503 });
+    }
     const { searchParams } = new URL(req.url);
     const q = searchParams.get("q")?.trim();
     const category = searchParams.get("category");

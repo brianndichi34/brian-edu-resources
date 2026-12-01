@@ -37,6 +37,15 @@ export async function GET(
       },
     });
 
+    if (download.document.generatedContent) {
+      return new NextResponse(download.document.generatedContent, {
+        headers: {
+          "Content-Type": "text/html; charset=utf-8",
+          "Content-Disposition": `attachment; filename="${download.document.slug}.html"`,
+          "Cache-Control": "private, no-store",
+        },
+      });
+    }
     // Redirect to the actual file (Cloudinary signed URL or storage URL)
     // In production you may want to proxy the file or generate a short-lived signed URL.
     const fileUrl = download.document.fileUrl;

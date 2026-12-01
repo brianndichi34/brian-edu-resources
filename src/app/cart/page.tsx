@@ -1,0 +1,2 @@
+import Link from "next/link";
+export default function CartPage() { return <div className="mx-auto max-w-3xl px-4 py-16 text-center sm:px-6"><div className="card p-10"><h1 className="text-3xl font-bold text-slate-900">Your resource cart</h1><p className="mx-auto mt-3 max-w-xl text-slate-600">Choose a document to open its secure M-Pesa checkout. Your download is unlocked automatically after the Safaricom callback confirms payment.</p><Link href="/documents" className="btn-primary mt-7">Browse CBC resources</Link></div></div>; }
