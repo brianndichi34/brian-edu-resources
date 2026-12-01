@@ -157,8 +157,15 @@ export async function POST(req: NextRequest) {
     }
   } catch (error) {
     console.error("[api/orders]", error);
+    const message = sanitizePaymentError(error instanceof Error ? error.message : "Unexpected payment service error");
+    if (process.env.DATABASE_URL) {
+      await prisma.$transaction([
+        prisma.siteSetting.upsert({ where: { key: "mpesa_last_error" }, update: { value: message }, create: { key: "mpesa_last_error", value: message } }),
+        prisma.siteSetting.upsert({ where: { key: "mpesa_last_error_at" }, update: { value: new Date().toISOString() }, create: { key: "mpesa_last_error_at", value: new Date().toISOString() } }),
+      ]).catch((loggingError) => console.error("[api/orders] could not persist payment error", loggingError));
+    }
     return NextResponse.json(
-      { error: "Failed to create order" },
+      { error: "Payment could not be started.", message },
       { status: 500 }
     );
   }

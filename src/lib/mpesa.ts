@@ -6,7 +6,7 @@
  *   - "CustomerBuyGoodsOnline" → Till / Buy Goods
  */
 
-import { getDarajaEnvironment, getDarajaShortcode, getDarajaTransactionType } from "@/lib/payment-config";
+import { getDarajaEnvironment, getDarajaShortcode, getDarajaTransactionType, sanitizePaymentError } from "@/lib/payment-config";
 
 const DARAJA_BASE =
   getDarajaEnvironment() === "production"
@@ -31,10 +31,11 @@ async function getAccessToken(): Promise<string> {
 
   if (!res.ok) {
     const text = await res.text();
-    throw new Error(`Failed to get Daraja token: ${text}`);
+    throw new Error(sanitizePaymentError(`Daraja token request failed (${res.status}): ${text || res.statusText}`));
   }
 
-  const data = await res.json();
+  const data = await res.json().catch(() => null);
+  if (!data?.access_token) throw new Error("Daraja token response did not contain an access token");
   return data.access_token as string;
 }
 
@@ -82,11 +83,20 @@ export async function initiateStkPush(
   if (!shortcode || !passkey || !callbackUrl) {
     throw new Error("Daraja STK configuration incomplete");
   }
+  if (getDarajaEnvironment() === "production" && !callbackUrl.startsWith("https://")) {
+    throw new Error("DARAJA_CALLBACK_URL must use public HTTPS in production");
+  }
+  if (!Number.isFinite(params.amount) || params.amount < 1) {
+    throw new Error("Payment amount must be at least KES 1");
+  }
 
   // Normalize phone to 2547...
   let phone = params.phone.replace(/\s+/g, "").replace(/^\+/, "");
   if (phone.startsWith("0")) phone = "254" + phone.slice(1);
   if (!phone.startsWith("254")) phone = "254" + phone;
+  if (!/^254[17]\d{8}$/.test(phone)) {
+    throw new Error("Enter a valid Kenyan M-Pesa phone number, for example 0712345678");
+  }
 
   const token = await getAccessToken();
   const timestamp = getTimestamp();
@@ -118,11 +128,11 @@ export async function initiateStkPush(
     }
   );
 
-  const data = await res.json();
+  const data = await res.json().catch(() => null);
 
-  if (!res.ok || data.ResponseCode !== "0") {
+  if (!res.ok || !data || data.ResponseCode !== "0") {
     throw new Error(
-      data.errorMessage || data.ResponseDescription || "STK Push failed"
+      sanitizePaymentError(data?.errorMessage || data?.ResponseDescription || `Daraja STK request failed (${res.status})`)
     );
   }
 
