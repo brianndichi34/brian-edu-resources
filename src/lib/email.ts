@@ -13,15 +13,22 @@ async function sendTransactionalEmail(params: {
   html: string;
   type: string;
 }) {
-  await prisma.emailNotification.create({
-    data: {
-      to: params.to,
-      subject: params.subject,
-      body: params.html,
-      type: params.type,
-      status: resend ? "PENDING" : "SKIPPED_NO_API_KEY",
-    },
-  });
+  let auditId: string | undefined;
+  try {
+    const audit = await prisma.emailNotification.create({
+      data: {
+        to: params.to,
+        subject: params.subject,
+        body: params.html,
+        type: params.type,
+        status: resend ? "PENDING" : "SKIPPED_NO_API_KEY",
+      },
+      select: { id: true },
+    });
+    auditId = audit.id;
+  } catch (error) {
+    console.warn("[email] audit log unavailable; continuing with delivery", error);
+  }
 
   if (!resend) {
     console.warn("[email] RESEND_API_KEY not set – email not sent");
@@ -35,17 +42,15 @@ async function sendTransactionalEmail(params: {
       subject: params.subject,
       html: params.html,
     });
-    await prisma.emailNotification.updateMany({
-      where: { to: params.to, subject: params.subject, status: "PENDING" },
-      data: { status: "SENT", sentAt: new Date() },
-    });
+    if (auditId) {
+      await prisma.emailNotification.update({ where: { id: auditId }, data: { status: "SENT", sentAt: new Date() } }).catch((error) => console.warn("[email] could not update audit log", error));
+    }
     return { success: true, id: result.data?.id };
   } catch (err: unknown) {
     const errorMessage = err instanceof Error ? err.message : String(err);
-    await prisma.emailNotification.updateMany({
-      where: { to: params.to, subject: params.subject, status: "PENDING" },
-      data: { status: "FAILED", error: errorMessage },
-    });
+    if (auditId) {
+      await prisma.emailNotification.update({ where: { id: auditId }, data: { status: "FAILED", error: errorMessage } }).catch((error) => console.warn("[email] could not update audit log", error));
+    }
     console.error("[email] send failed", err);
     return { success: false, error: errorMessage };
   }

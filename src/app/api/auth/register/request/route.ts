@@ -1,5 +1,6 @@
 import { randomBytes } from "node:crypto";
 import { NextRequest, NextResponse } from "next/server";
+import { Prisma } from "@prisma/client";
 import bcrypt from "bcryptjs";
 import { z } from "zod";
 import prisma from "@/lib/prisma";
@@ -42,6 +43,12 @@ export async function POST(req: NextRequest) {
     return NextResponse.json({ success: true, email, message: "A temporary password has been sent to your email." }, { status: 202 });
   } catch (error) {
     console.error("[register/request]", error);
+    if (error instanceof Prisma.PrismaClientKnownRequestError && ["P1001", "P1002", "P1017"].includes(error.code)) {
+      return NextResponse.json({ error: "The production database cannot be reached. Please check DATABASE_URL in Vercel." }, { status: 503 });
+    }
+    if (error instanceof Prisma.PrismaClientKnownRequestError && error.code === "P2021") {
+      return NextResponse.json({ error: "Registration database setup is incomplete. Run `npx prisma db push` against the production database, then try again." }, { status: 503 });
+    }
     return NextResponse.json({ error: "We could not start registration right now. Please try again shortly." }, { status: 500 });
   }
 }

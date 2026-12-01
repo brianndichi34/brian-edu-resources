@@ -58,6 +58,9 @@ export async function POST(req: NextRequest) {
     if (error instanceof Prisma.PrismaClientKnownRequestError && error.code === "P2002") {
       return NextResponse.json({ error: "This email already has an account. Please sign in instead." }, { status: 409 });
     }
+    if (error instanceof Prisma.PrismaClientKnownRequestError && error.code === "P2021") {
+      return NextResponse.json({ error: "Registration database setup is incomplete. Run `npx prisma db push` against the production database, then try again." }, { status: 503 });
+    }
     return NextResponse.json({ error: "We could not complete registration right now. Please try again." }, { status: 500 });
   }
 }

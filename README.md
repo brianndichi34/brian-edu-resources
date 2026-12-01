@@ -139,6 +139,12 @@ Run `npx prisma db push` against the production database after deploying schema 
 temporary-password flow requires the new `registration_invites` table before `/api/auth/register/request`
 and `/api/auth/register/complete` can create accounts.
 
+If registration shows a generic failure, confirm that the Vercel deployment has `DATABASE_URL`,
+`RESEND_API_KEY`, and the verified `EMAIL_FROM` value, then run `npx prisma db push` using the same
+production `DATABASE_URL`. The application now reports a specific 503 message when the registration
+table or production database is unavailable. Email audit logging is best-effort, so a missing audit
+table no longer prevents a valid Resend delivery.
+
 This creates tables and seeds:
 
 - 11 document categories
