@@ -1,13 +1,13 @@
 import { NextRequest, NextResponse } from "next/server";
 import prisma from "@/lib/prisma";
 import { requireAdmin } from "@/lib/admin";
-import { getDarajaEnvironment, getDarajaShortcode, getDarajaTransactionType, MPESA_SEND_MONEY_NUMBER } from "@/lib/payment-config";
+import { cleanEnvValue, getDarajaEnvironment, getDarajaShortcode, getDarajaTransactionType, MPESA_SEND_MONEY_NUMBER } from "@/lib/payment-config";
 export async function GET() {
   const { response } = await requireAdmin();
   if (response) return response;
   const rows = await prisma.siteSetting.findMany({ where: { key: { in: ["payments_enabled", "auto_resource_price_kes", "mpesa_last_error", "mpesa_last_error_at"] } } });
   const settings = Object.fromEntries(rows.map((row) => [row.key, row.value]));
-  const callbackUrl = process.env.DARAJA_CALLBACK_URL?.trim() || "";
+  const callbackUrl = cleanEnvValue(process.env.DARAJA_CALLBACK_URL);
   return NextResponse.json({
     paymentsEnabled: settings.payments_enabled !== "false",
     autoResourcePrice: Number(settings.auto_resource_price_kes || process.env.AUTO_RESOURCE_PRICE_KES || 50),
@@ -15,9 +15,9 @@ export async function GET() {
       environment: getDarajaEnvironment(),
       transactionType: getDarajaTransactionType(),
       shortcodeConfigured: Boolean(getDarajaShortcode()),
-      consumerKeyConfigured: Boolean(process.env.DARAJA_CONSUMER_KEY),
-      consumerSecretConfigured: Boolean(process.env.DARAJA_CONSUMER_SECRET),
-      passkeyConfigured: Boolean(process.env.DARAJA_PASSKEY),
+      consumerKeyConfigured: Boolean(cleanEnvValue(process.env.DARAJA_CONSUMER_KEY)),
+      consumerSecretConfigured: Boolean(cleanEnvValue(process.env.DARAJA_CONSUMER_SECRET)),
+      passkeyConfigured: Boolean(cleanEnvValue(process.env.DARAJA_PASSKEY)),
       callbackConfigured: Boolean(callbackUrl),
       callbackIsHttps: callbackUrl.startsWith("https://"),
       sendMoneyNumber: MPESA_SEND_MONEY_NUMBER,

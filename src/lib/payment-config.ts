@@ -1,17 +1,21 @@
 export const MPESA_SEND_MONEY_NUMBER = process.env.NEXT_PUBLIC_MPESA_SEND_MONEY_NUMBER || "0717276195";
 
+export function cleanEnvValue(value: string | undefined) {
+  return value?.trim().replace(/^(['"])(.*)\1$/, "$2").trim() || "";
+}
+
 export function getDarajaShortcode() {
-  return process.env.DARAJA_TILL_NUMBER || process.env.DARAJA_SHORTCODE || "";
+  return cleanEnvValue(process.env.DARAJA_TILL_NUMBER) || cleanEnvValue(process.env.DARAJA_SHORTCODE);
 }
 
 export function getDarajaTransactionType() {
-  const value = process.env.DARAJA_TRANSACTION_TYPE?.trim().toLowerCase();
+  const value = cleanEnvValue(process.env.DARAJA_TRANSACTION_TYPE).toLowerCase();
   if (value === "customerpaybillonline" || value === "paybill") return "CustomerPayBillOnline";
   return "CustomerBuyGoodsOnline";
 }
 
 export function getDarajaEnvironment() {
-  return process.env.DARAJA_ENV?.trim().toLowerCase() === "production" ? "production" : "sandbox";
+  return cleanEnvValue(process.env.DARAJA_ENV).toLowerCase() === "production" ? "production" : "sandbox";
 }
 
 export function sanitizePaymentError(message: string) {

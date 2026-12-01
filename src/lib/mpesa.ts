@@ -6,7 +6,7 @@
  *   - "CustomerBuyGoodsOnline" → Till / Buy Goods
  */
 
-import { getDarajaEnvironment, getDarajaShortcode, getDarajaTransactionType, sanitizePaymentError } from "@/lib/payment-config";
+import { cleanEnvValue, getDarajaEnvironment, getDarajaShortcode, getDarajaTransactionType, sanitizePaymentError } from "@/lib/payment-config";
 
 const DARAJA_BASE =
   getDarajaEnvironment() === "production"
@@ -14,8 +14,8 @@ const DARAJA_BASE =
     : "https://sandbox.safaricom.co.ke";
 
 async function getAccessToken(): Promise<string> {
-  const key = process.env.DARAJA_CONSUMER_KEY;
-  const secret = process.env.DARAJA_CONSUMER_SECRET;
+  const key = cleanEnvValue(process.env.DARAJA_CONSUMER_KEY);
+  const secret = cleanEnvValue(process.env.DARAJA_CONSUMER_SECRET);
   if (!key || !secret) {
     throw new Error("Daraja credentials not configured");
   }
@@ -31,7 +31,10 @@ async function getAccessToken(): Promise<string> {
 
   if (!res.ok) {
     const text = await res.text();
-    throw new Error(sanitizePaymentError(`Daraja token request failed (${res.status}): ${text || res.statusText}`));
+    const detail = res.status === 400
+      ? "Daraja rejected the consumer key/secret. Re-copy both values from the same Daraja app and environment; do not include surrounding quotes."
+      : text || res.statusText;
+    throw new Error(sanitizePaymentError(`Daraja token request failed (${res.status}): ${detail}`));
   }
 
   const data = await res.json().catch(() => null);
@@ -78,8 +81,8 @@ export async function initiateStkPush(
   params: StkPushParams
 ): Promise<StkPushResult> {
   const shortcode = getDarajaShortcode();
-  const passkey = process.env.DARAJA_PASSKEY;
-  const callbackUrl = process.env.DARAJA_CALLBACK_URL;
+  const passkey = cleanEnvValue(process.env.DARAJA_PASSKEY);
+  const callbackUrl = cleanEnvValue(process.env.DARAJA_CALLBACK_URL);
 
   // Support both Paybill and Till
   // Default to Till (Buy Goods) as requested. Change via env if needed.
@@ -146,7 +149,7 @@ export async function initiateStkPush(
 
 export async function queryStkStatus(checkoutRequestId: string) {
   const shortcode = getDarajaShortcode();
-  const passkey = process.env.DARAJA_PASSKEY!;
+  const passkey = cleanEnvValue(process.env.DARAJA_PASSKEY);
   const token = await getAccessToken();
   const timestamp = getTimestamp();
   const password = generatePassword(shortcode, passkey, timestamp);
