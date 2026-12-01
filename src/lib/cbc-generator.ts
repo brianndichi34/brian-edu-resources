@@ -1,5 +1,6 @@
 import { PrismaClient, ResourceOrigin, Term } from "@prisma/client";
 import { CBC_SOURCES, GENERATED_GRADES, GENERATED_RESOURCE_TYPES, JUNIOR_SCHOOL_LEARNING_AREAS } from "@/lib/cbc-catalog";
+import { ensureResourceCatalog } from "@/lib/catalog";
 import { slugify } from "@/lib/utils";
 
 const CBA_COMPETENCIES = [
@@ -34,6 +35,7 @@ function buildDraft(params: { grade: string; subject: string; type: string; year
 }
 
 export async function refreshGeneratedMaterials(prisma: PrismaClient, options?: { grades?: string[]; price?: number }) {
+  await ensureResourceCatalog(prisma);
   const year = new Date().getFullYear();
   const grades = options?.grades?.length ? options.grades : [...GENERATED_GRADES];
   const price = Math.max(0, options?.price ?? Number(process.env.AUTO_RESOURCE_PRICE_KES || 50));
