@@ -10,10 +10,12 @@ export function BuyNow({ documentId, price }: { documentId: string; price: numbe
   const [phone, setPhone] = useState("");
   const [paymentMethod, setPaymentMethod] = useState<PaymentMethod>("STK");
   const [orderId, setOrderId] = useState("");
+  const [orderNumber, setOrderNumber] = useState("");
   const [manualOrder, setManualOrder] = useState("");
   const [message, setMessage] = useState("");
   const [error, setError] = useState("");
   const [loading, setLoading] = useState(false);
+  const [showFallback, setShowFallback] = useState(false);
 
   useEffect(() => {
     if (!orderId) return;
@@ -28,7 +30,8 @@ export function BuyNow({ documentId, price }: { documentId: string; price: numbe
         window.clearInterval(timer);
       }
     }, 4000);
-    return () => window.clearInterval(timer);
+    const fallbackTimer = window.setTimeout(() => setShowFallback(true), 30000);
+    return () => { window.clearInterval(timer); window.clearTimeout(fallbackTimer); };
   }, [orderId]);
 
   async function submit(event: React.FormEvent) {
@@ -57,7 +60,8 @@ export function BuyNow({ documentId, price }: { documentId: string; price: numbe
       return;
     }
     setOrderId(data.orderId);
-    setMessage(data.customerMessage || `STK Push sent. Approve ${formatKES(price)} on your phone, then keep this page open.`);
+    setOrderNumber(data.orderNumber || "");
+    setMessage(`${data.customerMessage || "Safaricom accepted the request for processing."} Check ${phone} for the M-Pesa prompt. If it does not appear within 30 seconds, verify that this is the M-Pesa line registered for the phone and use the Send Money fallback below.`);
   }
 
   const finished = Boolean(orderId || manualOrder);
@@ -78,7 +82,7 @@ export function BuyNow({ documentId, price }: { documentId: string; price: numbe
         </label>
       </fieldset>
       {!finished && <button className="btn-primary w-full" disabled={loading}>{loading ? (paymentMethod === "STK" ? "Starting M-Pesa…" : "Creating payment order…") : paymentMethod === "STK" ? `Pay ${formatKES(price)} with M-Pesa` : `Show Send Money instructions`}</button>}
-      {manualOrder && <p className="rounded-lg bg-amber-50 p-3 text-sm leading-6 text-amber-900">Order <strong>{manualOrder}</strong> is awaiting verification. Send the exact amount to <strong>{MPESA_SEND_MONEY_NUMBER}</strong> and retain your M-Pesa confirmation message. The administrator will confirm the order and unlock the download.</p>}
+      {(manualOrder || (orderId && showFallback)) && <p className="rounded-lg bg-amber-50 p-3 text-sm leading-6 text-amber-900">No prompt? Send the exact amount to <strong>{MPESA_SEND_MONEY_NUMBER}</strong> and retain your M-Pesa confirmation message. {manualOrder ? <>Order <strong>{manualOrder}</strong> is awaiting verification; the administrator will confirm it and unlock the download.</> : <>Order <strong>{orderNumber}</strong> remains pending; the administrator can verify the Send Money payment and unlock the download.</>}</p>}
       {message && !manualOrder && <p className="rounded-lg bg-emerald-50 p-3 text-sm text-emerald-800">{message}</p>}
       {error && <p className="rounded-lg bg-red-50 p-3 text-sm text-red-700">{error}</p>}
     </form>
