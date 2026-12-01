@@ -1,6 +1,10 @@
 import Link from "next/link";
+import { auth } from "@/lib/auth";
 
-export function Footer() {
+export async function Footer() {
+  const session = await auth();
+  const authenticated = Boolean(session?.user);
+  const isAdmin = session?.user?.role === "ADMIN";
   return (
     <footer className="border-t border-slate-200 bg-slate-900 text-slate-300">
       <div className="mx-auto max-w-7xl px-4 py-12 sm:px-6">
@@ -94,16 +98,8 @@ export function Footer() {
                   WhatsApp Support
                 </a>
               </li>
-              <li>
-                <Link href="/account" className="hover:text-teal-400">
-                  My Account
-                </Link>
-              </li>
-              <li>
-                <Link href="/login" className="hover:text-teal-400">
-                  Login
-                </Link>
-              </li>
+              <li><Link href={authenticated ? "/account" : "/login"} className="hover:text-teal-400">{authenticated ? "My Account" : "Login"}</Link></li>
+              {isAdmin && <li><Link href="/admin" className="hover:text-teal-400">Admin workspace</Link></li>}
             </ul>
           </div>
         </div>
