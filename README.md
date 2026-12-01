@@ -179,7 +179,7 @@ truth for automatic fulfillment; manual order status actions are available for o
 1. Sign in as an administrator and open `/admin`.
 2. Use **Refresh now** to generate original Grade 7–9 CBC-aligned draft packs, or wait for the daily Vercel Cron refresh.
 3. Review generated drafts against the current KICD curriculum design and school assessment plan.
-4. Use the upload form for reviewed PDF/DOCX files. Cloudinary variables are required for direct uploads; a hosted URL can be supplied when Cloudinary is unavailable.
+4. Use the upload form to publish reviewed PDF/DOCX files. Cloudinary variables are required for direct uploads; a hosted URL can be supplied when Cloudinary is unavailable.
 
 The source registry is documented in [`docs/cbc-sources.md`](docs/cbc-sources.md). The generator uses public KICD and KNEC references as alignment metadata and does not claim that generated content is an official KICD or KNEC publication.
 
