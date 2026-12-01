@@ -39,6 +39,11 @@ async function getAccessToken(): Promise<string> {
   return data.access_token as string;
 }
 
+export async function testDarajaConnection() {
+  await getAccessToken();
+  return { ok: true, environment: getDarajaEnvironment() };
+}
+
 function generatePassword(shortcode: string, passkey: string, timestamp: string) {
   return Buffer.from(`${shortcode}${passkey}${timestamp}`).toString("base64");
 }

@@ -26,6 +26,7 @@ export function AdminConsole({ categories, grades, subjects, generatedMaterials 
   const [daraja, setDaraja] = useState<DarajaDiagnostics | null>(null);
   const [lastPaymentError, setLastPaymentError] = useState("");
   const [lastPaymentErrorAt, setLastPaymentErrorAt] = useState<string | null>(null);
+  const [testingPayment, setTestingPayment] = useState(false);
 
   async function load() {
     const [ordersResponse, settingsResponse] = await Promise.all([
@@ -79,6 +80,17 @@ export function AdminConsole({ categories, grades, subjects, generatedMaterials 
     const data = await response.json().catch(() => ({}));
     if (!response.ok) setError(data.error || "Could not save settings.");
     else setNotice("Payment and pricing controls saved.");
+  }
+
+  async function testPaymentConnection() {
+    setTestingPayment(true);
+    setError("");
+    const response = await fetch("/api/admin/settings/payments/test", { method: "POST" });
+    const data = await response.json().catch(() => ({}));
+    setTestingPayment(false);
+    if (!response.ok) setError(`${data.error || "Daraja test failed."} ${data.message || ""}`.trim());
+    else setNotice(data.message || "Daraja connection succeeded.");
+    await load();
   }
 
   async function upload(event: React.FormEvent<HTMLFormElement>) {
@@ -148,7 +160,7 @@ export function AdminConsole({ categories, grades, subjects, generatedMaterials 
           <h2 className="mt-2 text-xl font-bold">M-Pesa checkout settings</h2>
           <label className="mt-5 flex items-center gap-3 text-sm font-medium"><input type="checkbox" checked={paymentsEnabled} onChange={(event) => setPaymentsEnabled(event.target.checked)} /> Accept new online payments</label>
           <label className="mt-4 block text-sm font-medium">Default generated-resource price<input className="input mt-1" type="number" min="0" value={autoPrice} onChange={(event) => setAutoPrice(event.target.value)} /></label>
-          <button type="button" className="btn-secondary mt-4" onClick={saveSettings}>Save controls</button>
+          <div className="mt-4 flex flex-wrap gap-3"><button type="button" className="btn-secondary" onClick={saveSettings}>Save controls</button><button type="button" className="btn-secondary" onClick={testPaymentConnection} disabled={testingPayment}>{testingPayment ? "Testing Daraja…" : "Test Daraja connection"}</button></div>
           {daraja && <div className="mt-5 rounded-xl border border-slate-200 bg-slate-50 p-4 text-xs text-slate-600"><p className="font-bold text-slate-800">Daraja readiness</p><p className="mt-1">Mode: {daraja.environment} · {daraja.transactionType === "CustomerBuyGoodsOnline" ? "Till / Buy Goods" : "Paybill"}</p><ul className="mt-2 grid gap-1 sm:grid-cols-2">{[["Consumer key", daraja.consumerKeyConfigured], ["Consumer secret", daraja.consumerSecretConfigured], ["Shortcode / Till", daraja.shortcodeConfigured], ["Passkey", daraja.passkeyConfigured], ["Callback URL", daraja.callbackConfigured], ["HTTPS callback", daraja.callbackIsHttps]].map(([label, ready]) => <li key={String(label)} className={ready ? "text-emerald-700" : "font-semibold text-rose-700"}>{ready ? "✓" : "✕"} {String(label)}</li>)}</ul><p className="mt-2">Send Money fallback: <strong>{daraja.sendMoneyNumber}</strong></p>{(!daraja.consumerKeyConfigured || !daraja.consumerSecretConfigured || !daraja.shortcodeConfigured || !daraja.passkeyConfigured || !daraja.callbackConfigured || !daraja.callbackIsHttps) && <p className="mt-2 font-semibold text-rose-700">Automatic STK needs every item above configured in Vercel Production and a public HTTPS callback URL.</p>}</div>}
         </section>
       </div>
