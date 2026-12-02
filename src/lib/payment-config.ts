@@ -5,13 +5,13 @@ export function cleanEnvValue(value: string | undefined) {
 }
 
 export function getDarajaBusinessShortcode() {
-  return cleanEnvValue(process.env.DARAJA_SHORTCODE) || cleanEnvValue(process.env.DARAJA_TILL_NUMBER);
+  return cleanEnvValue(process.env.DARAJA_SHORTCODE);
 }
 
 export function getDarajaPartyB(transactionType = getDarajaTransactionType()) {
   const businessShortcode = getDarajaBusinessShortcode();
   if (transactionType === "CustomerBuyGoodsOnline") {
-    return cleanEnvValue(process.env.DARAJA_TILL_NUMBER) || businessShortcode;
+    return cleanEnvValue(process.env.DARAJA_TILL_NUMBER);
   }
   return businessShortcode;
 }
