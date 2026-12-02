@@ -2,6 +2,7 @@ import { NextRequest, NextResponse } from "next/server";
 import prisma from "@/lib/prisma";
 import { requireAdmin } from "@/lib/admin";
 import { cleanEnvValue, getDarajaEnvironment, getDarajaShortcode, getDarajaTransactionType, MPESA_SEND_MONEY_NUMBER } from "@/lib/payment-config";
+import { DARAJA_ENDPOINTS } from "@/lib/mpesa";
 export async function GET() {
   const { response } = await requireAdmin();
   if (response) return response;
@@ -15,12 +16,16 @@ export async function GET() {
       environment: getDarajaEnvironment(),
       transactionType: getDarajaTransactionType(),
       shortcodeConfigured: Boolean(getDarajaShortcode()),
+      tillConfigured: Boolean(cleanEnvValue(process.env.DARAJA_TILL_NUMBER)),
       consumerKeyConfigured: Boolean(cleanEnvValue(process.env.DARAJA_CONSUMER_KEY)),
       consumerSecretConfigured: Boolean(cleanEnvValue(process.env.DARAJA_CONSUMER_SECRET)),
       passkeyConfigured: Boolean(cleanEnvValue(process.env.DARAJA_PASSKEY)),
       callbackConfigured: Boolean(callbackUrl),
       callbackIsHttps: callbackUrl.startsWith("https://"),
       sendMoneyNumber: MPESA_SEND_MONEY_NUMBER,
+      oauthEndpoint: DARAJA_ENDPOINTS.oauth,
+      stkPushEndpoint: DARAJA_ENDPOINTS.stkPush,
+      stkQueryEndpoint: DARAJA_ENDPOINTS.stkQuery,
     },
     lastPaymentError: settings.mpesa_last_error || "",
     lastPaymentErrorAt: settings.mpesa_last_error_at || null,
