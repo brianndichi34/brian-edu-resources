@@ -145,7 +145,7 @@ export default async function AccountPage() {
 
         <section className="mt-6 grid grid-cols-2 gap-3 sm:grid-cols-4">
           <Link href="/scheme/create" className="dashboard-action"><span className="dashboard-action-icon bg-blue-50 text-blue-700"><FileText className="h-6 w-6" /></span><span>Create Scheme</span></Link>
-          <Link href="/documents?category=lesson-plans" className="dashboard-action"><span className="dashboard-action-icon bg-emerald-50 text-emerald-700"><BookOpen className="h-6 w-6" /></span><span>Lesson Plans</span></Link>
+          <Link href="/lesson-plan/create" className="dashboard-action"><span className="dashboard-action-icon bg-emerald-50 text-emerald-700"><BookOpen className="h-6 w-6" /></span><span>Lesson Plans</span></Link>
           <Link href="/account#my-schemes" className="dashboard-action"><span className="dashboard-action-icon bg-orange-50 text-orange-600"><ClipboardList className="h-6 w-6" /></span><span>My Schemes</span></Link>
           <Link href="/documents" className="dashboard-action"><span className="dashboard-action-icon bg-purple-50 text-purple-700"><Gift className="h-6 w-6" /></span><span>Earn</span></Link>
         </section>
@@ -171,8 +171,8 @@ export default async function AccountPage() {
         </section>
 
         <section className="mt-8 grid gap-4 sm:grid-cols-3">
-          <Link href="/documents?category=lesson-plans" className="rounded-2xl border border-blue-200 bg-blue-50 p-5"><WandSparkles className="h-6 w-6 text-blue-700" /><h2 className="mt-3 font-bold text-slate-900">Lesson-plan workspace</h2><p className="mt-1 text-sm text-slate-600">Browse automated lesson-plan packs and preview before download.</p></Link>
-          <Link href="/documents?category=teachers-notes" className="rounded-2xl border border-orange-200 bg-orange-50 p-5"><FileText className="h-6 w-6 text-orange-700" /><h2 className="mt-3 font-bold text-slate-900">Teaching notes</h2><p className="mt-1 text-sm text-slate-600">Find classroom notes, revision material and topical resources.</p></Link>
+          <Link href="/lesson-plan/create" className="rounded-2xl border border-blue-200 bg-blue-50 p-5"><WandSparkles className="h-6 w-6 text-blue-700" /><h2 className="mt-3 font-bold text-slate-900">Lesson-plan workspace</h2><p className="mt-1 text-sm text-slate-600">Create, edit and preview a structured CBC lesson plan.</p></Link>
+          <Link href="/notes/create" className="rounded-2xl border border-orange-200 bg-orange-50 p-5"><FileText className="h-6 w-6 text-orange-700" /><h2 className="mt-3 font-bold text-slate-900">Teaching notes</h2><p className="mt-1 text-sm text-slate-600">Generate notes, revision questions and marking guidance.</p></Link>
           <Link href="/how-it-works" className="rounded-2xl border border-emerald-200 bg-emerald-50 p-5"><MessageCircle className="h-6 w-6 text-emerald-700" /><h2 className="mt-3 font-bold text-slate-900">Need support?</h2><p className="mt-1 text-sm text-slate-600">See payment, editing, preview and secure download help.</p></Link>
         </section>
 
@@ -186,7 +186,7 @@ export default async function AccountPage() {
       </main>
 
       <nav className="fixed bottom-0 left-0 right-0 z-40 border-t border-slate-200 bg-white/95 px-3 py-2 shadow-[0_-4px_20px_rgba(15,23,42,.08)] backdrop-blur sm:hidden">
-        <div className="mx-auto flex max-w-lg items-center justify-around text-[10px] font-semibold text-slate-500"><Link href="/account" className="flex flex-col items-center gap-1 text-emerald-600"><Home className="h-5 w-5" />Home</Link><Link href="#my-schemes" className="flex flex-col items-center gap-1"><Grid2X2 className="h-5 w-5" />My Schemes</Link><Link href="/scheme/create" aria-label="Create scheme" className="-mt-7 flex h-14 w-14 flex-col items-center justify-center rounded-full bg-blue-600 text-white shadow-lg shadow-blue-600/30"><Plus className="h-7 w-7" /></Link><Link href="/documents?category=lesson-plans" className="flex flex-col items-center gap-1"><BookOpen className="h-5 w-5" />Lesson Plans</Link><Link href="/how-it-works" className="flex flex-col items-center gap-1"><UserRound className="h-5 w-5" />Help</Link></div>
+        <div className="mx-auto flex max-w-lg items-center justify-around text-[10px] font-semibold text-slate-500"><Link href="/account" className="flex flex-col items-center gap-1 text-emerald-600"><Home className="h-5 w-5" />Home</Link><Link href="#my-schemes" className="flex flex-col items-center gap-1"><Grid2X2 className="h-5 w-5" />My Schemes</Link><Link href="/scheme/create" aria-label="Create scheme" className="-mt-7 flex h-14 w-14 flex-col items-center justify-center rounded-full bg-blue-600 text-white shadow-lg shadow-blue-600/30"><Plus className="h-7 w-7" /></Link><Link href="/lesson-plan/create" className="flex flex-col items-center gap-1"><BookOpen className="h-5 w-5" />Lesson Plans</Link><Link href="/notes/create" className="flex flex-col items-center gap-1"><UserRound className="h-5 w-5" />My Notes</Link></div>
       </nav>
     </div>
   );

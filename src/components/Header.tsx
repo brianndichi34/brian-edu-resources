@@ -8,6 +8,8 @@ import { BrandLogo } from "@/components/BrandLogo";
 
 const NAV = [
   { href: "/scheme/create", label: "Create Scheme" },
+  { href: "/lesson-plan/create", label: "Create Lesson Plan" },
+  { href: "/notes/create", label: "Generate Notes" },
   { href: "/documents", label: "Documents" },
   { href: "/documents?category=schemes-of-work", label: "Schemes" },
   { href: "/documents?category=lesson-plans", label: "Lesson Plans" },
