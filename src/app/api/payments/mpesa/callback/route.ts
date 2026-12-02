@@ -31,6 +31,7 @@ export async function POST(req: NextRequest) {
         order: {
           include: {
             items: { include: { document: true } },
+            scheme: true,
           },
         },
       },
@@ -92,6 +93,13 @@ export async function POST(req: NextRequest) {
           },
         });
 
+        if (payment.order.scheme) {
+          await tx.scheme.update({
+            where: { id: payment.order.scheme.id },
+            data: { status: "PAID", paidAt: new Date(), phone: mpesaPhone || payment.order.phone },
+          });
+        }
+
         // Create secure download tokens
         for (const item of payment.order.items) {
           await tx.download.create({
@@ -118,7 +126,7 @@ export async function POST(req: NextRequest) {
     });
 
     // Send email after successful payment
-    if (isSuccess) {
+    if (isSuccess && payment.order.email) {
       const downloads = await prisma.download.findMany({
         where: { orderId: payment.orderId },
         include: { document: true },

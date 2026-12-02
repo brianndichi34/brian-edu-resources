@@ -16,6 +16,7 @@ export function BuyNow({ documentId, price }: { documentId: string; price: numbe
   const [error, setError] = useState("");
   const [loading, setLoading] = useState(false);
   const [showFallback, setShowFallback] = useState(false);
+  const [downloads, setDownloads] = useState<{ token: string; document: { title: string } }[]>([]);
 
   useEffect(() => {
     if (!orderId) return;
@@ -23,7 +24,8 @@ export function BuyNow({ documentId, price }: { documentId: string; price: numbe
       const response = await fetch(`/api/orders/${orderId}`);
       const data = await response.json().catch(() => ({}));
       if (data.status === "PAID") {
-        setMessage("Payment confirmed. Your secure download email is on the way.");
+        setDownloads(data.downloads || []);
+        setMessage(email ? "Payment confirmed. Your secure download email is on the way." : "Payment confirmed. Your secure download is ready below.");
         window.clearInterval(timer);
       } else if (["FAILED", "CANCELLED"].includes(data.status)) {
         setError(`Payment ${data.status.toLowerCase()}. Please try again.`);
@@ -32,7 +34,7 @@ export function BuyNow({ documentId, price }: { documentId: string; price: numbe
     }, 4000);
     const fallbackTimer = window.setTimeout(() => setShowFallback(true), 30000);
     return () => { window.clearInterval(timer); window.clearTimeout(fallbackTimer); };
-  }, [orderId]);
+  }, [email, orderId]);
 
   async function submit(event: React.FormEvent) {
     event.preventDefault();
@@ -68,7 +70,7 @@ export function BuyNow({ documentId, price }: { documentId: string; price: numbe
 
   return (
     <form onSubmit={submit} className="mt-6 space-y-3">
-      <input className="input" type="email" required placeholder="Your email for the download" value={email} onChange={(event) => setEmail(event.target.value)} />
+      <label className="block text-sm font-medium text-slate-700">Email <span className="font-normal text-slate-400">(optional)</span><input className="input mt-1" type="email" placeholder="Optional receipt email" value={email} onChange={(event) => setEmail(event.target.value)} /></label>
       <input className="input" required placeholder="M-Pesa phone e.g. 07XX XXX XXX" value={phone} onChange={(event) => setPhone(event.target.value)} />
       <fieldset className="space-y-2 rounded-xl border border-slate-200 p-3">
         <legend className="px-1 text-xs font-bold uppercase tracking-wide text-slate-500">Choose payment method</legend>
@@ -84,6 +86,7 @@ export function BuyNow({ documentId, price }: { documentId: string; price: numbe
       {!finished && <button className="btn-primary w-full" disabled={loading}>{loading ? (paymentMethod === "STK" ? "Starting M-Pesa…" : "Creating payment order…") : paymentMethod === "STK" ? `Pay ${formatKES(price)} with M-Pesa` : `Show Send Money instructions`}</button>}
       {(manualOrder || (orderId && showFallback)) && <p className="rounded-lg bg-amber-50 p-3 text-sm leading-6 text-amber-900">No prompt? Send the exact amount to <strong>{MPESA_SEND_MONEY_NUMBER}</strong> and retain your M-Pesa confirmation message. {manualOrder ? <>Order <strong>{manualOrder}</strong> is awaiting verification; the administrator will confirm it and unlock the download.</> : <>Order <strong>{orderNumber}</strong> remains pending; the administrator can verify the Send Money payment and unlock the download.</>}</p>}
       {message && !manualOrder && <p className="rounded-lg bg-emerald-50 p-3 text-sm text-emerald-800">{message}</p>}
+      {downloads.length > 0 && <div className="rounded-lg bg-teal-50 p-3 text-sm text-teal-900"><p className="font-bold">Your secure downloads</p>{downloads.map((download) => <a key={download.token} className="mt-2 block font-semibold underline" href={`/api/downloads/${download.token}`}>{download.document.title} → Download</a>)}</div>}
       {error && <p className="rounded-lg bg-red-50 p-3 text-sm text-red-700">{error}</p>}
     </form>
   );

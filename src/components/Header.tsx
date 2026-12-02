@@ -6,6 +6,7 @@ import { signOut, useSession } from "next-auth/react";
 import { Menu, X, ShoppingCart, Search, User } from "lucide-react";
 
 const NAV = [
+  { href: "/scheme/create", label: "Create Scheme" },
   { href: "/documents", label: "Documents" },
   { href: "/documents?category=schemes-of-work", label: "Schemes" },
   { href: "/documents?category=lesson-plans", label: "Lesson Plans" },

@@ -7,9 +7,10 @@ import { auth } from "@/lib/auth";
 import { MPESA_SEND_MONEY_NUMBER, sanitizePaymentError } from "@/lib/payment-config";
 
 const createOrderSchema = z.object({
-  email: z.string().email(),
+  email: z.union([z.string().email(), z.literal("")]).optional(),
   phone: z.string().min(9).max(15),
   paymentMethod: z.enum(["STK", "SEND_MONEY"]).default("STK"),
+  schemeId: z.string().optional(),
   items: z
     .array(
       z.object({
@@ -17,8 +18,8 @@ const createOrderSchema = z.object({
         quantity: z.number().int().min(1).default(1),
       })
     )
-    .min(1),
-});
+    .default([]),
+}).refine((value) => Boolean(value.schemeId) || value.items.length > 0, { message: "Choose a resource or create a scheme first." });
 
 export async function POST(req: NextRequest) {
   try {
@@ -40,15 +41,17 @@ export async function POST(req: NextRequest) {
       );
     }
 
-    const { email, phone, items, paymentMethod } = parsed.data;
+    const { email, phone, items, paymentMethod, schemeId } = parsed.data;
+    const scheme = schemeId ? await prisma.scheme.findUnique({ where: { id: schemeId } }) : null;
+    if (schemeId && (!scheme || scheme.status === "PAID")) {
+      return NextResponse.json({ error: "This scheme is unavailable or already paid for." }, { status: 400 });
+    }
 
     // Fetch documents and calculate total
     const documentIds = items.map((i) => i.documentId);
-    const documents = await prisma.document.findMany({
-      where: { id: { in: documentIds }, isActive: true },
-    });
+    const documents = scheme ? [] : await prisma.document.findMany({ where: { id: { in: documentIds }, isActive: true } });
 
-    if (documents.length !== documentIds.length) {
+    if (!scheme && documents.length !== documentIds.length) {
       return NextResponse.json(
         { error: "One or more documents not found or inactive" },
         { status: 400 }
@@ -56,7 +59,7 @@ export async function POST(req: NextRequest) {
     }
 
     const priceMap = new Map(documents.map((d) => [d.id, d.price]));
-    let totalAmount = 0;
+    let totalAmount = scheme?.price || 0;
     const orderItemsData = items.map((item) => {
       const price = priceMap.get(item.documentId)!;
       totalAmount += price * item.quantity;
@@ -72,11 +75,12 @@ export async function POST(req: NextRequest) {
     const order = await prisma.order.create({
       data: {
         orderNumber,
-        userId: session?.user?.id,
-        email: email.toLowerCase(),
+        user: session?.user?.id ? { connect: { id: session.user.id } } : undefined,
+        email: email ? email.toLowerCase() : null,
         phone,
         totalAmount,
         status: "PENDING",
+        scheme: scheme ? { connect: { id: scheme.id } } : undefined,
         items: {
           create: orderItemsData,
         },

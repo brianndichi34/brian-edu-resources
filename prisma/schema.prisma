@@ -47,6 +47,11 @@ enum ResourceOrigin {
   GENERATED
 }
 
+enum SchemeStatus {
+  DRAFT
+  PAID
+}
+
 model User {
   id            String    @id @default(cuid())
   name          String?
@@ -64,6 +69,7 @@ model User {
   orders        Order[]
   downloads     Download[]
   cartItems     CartItem[]
+  schemes       Scheme[]
 
   @@map("users")
 }
@@ -214,7 +220,7 @@ model Order {
   id            String      @id @default(cuid())
   orderNumber   String      @unique // e.g. BER-20261130-XXXX
   userId        String?
-  email         String
+  email         String?
   phone         String
   totalAmount   Int         // KES
   status        OrderStatus @default(PENDING)
@@ -228,11 +234,39 @@ model Order {
   items         OrderItem[]
   payment       Payment?
   downloads     Download[]
+  schemeId      String?       @unique
+  scheme        Scheme?       @relation(fields: [schemeId], references: [id])
 
   @@index([email])
   @@index([status])
   @@index([orderNumber])
   @@map("orders")
+}
+
+model Scheme {
+  id             String       @id @default(cuid())
+  userId         String?
+  accessToken    String       @unique
+  phone          String
+  title          String
+  schoolName     String?
+  grade          String
+  subject        String
+  term           Term         @default(TERM_1)
+  lessonsPerWeek Int          @default(5)
+  setBook        String?
+  content        String       @db.Text
+  price          Int          @default(50)
+  status         SchemeStatus @default(DRAFT)
+  paidAt         DateTime?
+  createdAt      DateTime     @default(now())
+  updatedAt      DateTime     @updatedAt
+  user           User?        @relation(fields: [userId], references: [id])
+  order          Order?
+
+  @@index([userId])
+  @@index([phone])
+  @@map("schemes")
 }
 
 model OrderItem {

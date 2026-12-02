@@ -24,7 +24,7 @@ export default async function AccountPage() {
   const session = await auth();
   if (!session?.user?.id) redirect("/login?callbackUrl=/account");
 
-  const [user, orders, downloadCount] = await Promise.all([
+  const [user, orders, downloadCount, schemes] = await Promise.all([
     prisma.user.findUnique({
       where: { id: session.user.id },
       select: { name: true, email: true, role: true, createdAt: true },
@@ -46,6 +46,7 @@ export default async function AccountPage() {
       },
     }),
     prisma.download.count({ where: { userId: session.user.id } }),
+    prisma.scheme.findMany({ where: { userId: session.user.id }, orderBy: { updatedAt: "desc" }, take: 10, select: { id: true, accessToken: true, title: true, grade: true, subject: true, status: true } }),
   ]);
 
   if (!user) redirect("/login?callbackUrl=/account");
@@ -138,6 +139,10 @@ export default async function AccountPage() {
           )}
         </aside>
       </div>
+      <section className="mt-8 rounded-2xl border border-teal-100 bg-teal-50 p-6 shadow-sm">
+        <div className="flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between"><div><p className="text-xs font-bold uppercase tracking-[.18em] text-teal-700">CBC planner</p><h2 className="mt-1 text-2xl font-bold text-slate-900">Your editable schemes</h2></div><Link href="/scheme/create" className="text-sm font-semibold text-teal-800 hover:underline">Create another scheme →</Link></div>
+        {schemes.length === 0 ? <p className="mt-4 text-sm text-slate-600">You have not created a scheme yet.</p> : <div className="mt-5 grid gap-3 md:grid-cols-2">{schemes.map((scheme) => <div key={scheme.id} className="rounded-xl bg-white p-4"><p className="font-semibold text-slate-900">{scheme.title}</p><p className="mt-1 text-sm text-slate-500">{scheme.grade} · {scheme.subject} · {scheme.status}</p><Link href={`/scheme/${scheme.id}?token=${encodeURIComponent(scheme.accessToken)}`} className="mt-3 inline-flex text-sm font-semibold text-teal-700 hover:underline">Open workspace →</Link></div>)}</div>}
+      </section>
     </div>
   );
 }

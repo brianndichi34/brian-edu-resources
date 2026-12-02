@@ -16,13 +16,14 @@ export async function PATCH(req: NextRequest) {
   if (response) return response;
   const parsed = updateSchema.safeParse(await req.json().catch(() => ({})));
   if (!parsed.success) return NextResponse.json({ error: "Invalid order status." }, { status: 400 });
-  const existing = await prisma.order.findUnique({ where: { id: parsed.data.orderId }, include: { payment: true, items: { include: { document: true } } } });
+  const existing = await prisma.order.findUnique({ where: { id: parsed.data.orderId }, include: { payment: true, scheme: true, items: { include: { document: true } } } });
   if (!existing) return NextResponse.json({ error: "Order not found." }, { status: 404 });
   const wasPaid = existing.status === "PAID";
   const order = await prisma.$transaction(async (tx) => {
     const updated = await tx.order.update({ where: { id: parsed.data.orderId }, data: { status: parsed.data.status, paidAt: parsed.data.status === "PAID" ? new Date() : undefined }, include: { payment: true } });
     if (updated.payment) await tx.payment.update({ where: { id: updated.payment.id }, data: { status: parsed.data.status === "PAID" ? "COMPLETED" : parsed.data.status === "CANCELLED" ? "CANCELLED" : parsed.data.status === "FAILED" ? "FAILED" : updated.payment.status } });
     if (parsed.data.status === "PAID" && !wasPaid) {
+      if (existing.scheme) await tx.scheme.update({ where: { id: existing.scheme.id }, data: { status: "PAID", paidAt: new Date() } });
       for (const item of existing.items) {
         const priorDownload = await tx.download.findFirst({ where: { orderId: existing.id, documentId: item.documentId } });
         if (!priorDownload) {
@@ -33,7 +34,7 @@ export async function PATCH(req: NextRequest) {
     }
     return updated;
   });
-  if (parsed.data.status === "PAID" && !wasPaid) {
+  if (parsed.data.status === "PAID" && !wasPaid && existing.email) {
     const downloads = await prisma.download.findMany({ where: { orderId: existing.id }, include: { document: true } });
     const siteUrl = process.env.NEXT_PUBLIC_SITE_URL || "http://localhost:3000";
     try {
