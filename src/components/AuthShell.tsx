@@ -1,5 +1,6 @@
 import type { ReactNode } from "react";
 import Link from "next/link";
+import { BrandLogo } from "@/components/BrandLogo";
 
 export function AuthShell({
   eyebrow,
@@ -24,7 +25,7 @@ export function AuthShell({
       <div className="auth-shell">
         <aside className="auth-welcome">
           <Link href="/" className="auth-brand" aria-label="Brian Edu Resources home">
-            <span className="auth-brand-mark">BE</span>
+            <BrandLogo compact />
             <span>BRIAN <strong>EDU</strong></span>
           </Link>
           <div className="auth-welcome-copy">

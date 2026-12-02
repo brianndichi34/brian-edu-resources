@@ -1,0 +1,13 @@
+{
+  "name": "BRIAN EDU RESOURCES",
+  "short_name": "Brian Edu",
+  "description": "Kenyan CBC schemes, lesson plans, notes and educational resources.",
+  "start_url": "/",
+  "display": "standalone",
+  "background_color": "#102A56",
+  "theme_color": "#08D5D5",
+  "lang": "en-KE",
+  "icons": [
+    { "src": "/brand/brian-tech-education-app-icon.png", "sizes": "2048x2048", "type": "image/png", "purpose": "any maskable" }
+  ]
+}

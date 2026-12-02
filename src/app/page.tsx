@@ -30,9 +30,9 @@ export default function HomePage() {
               Teaching documents for every grade and term
             </h1>
             <p className="mt-4 text-lg text-teal-50">
-              Schemes of work, lesson plans, records of work, notes and exams.
-              Pay with M-Pesa and get your document by email as soon as payment is confirmed.
+              Create and edit Kenyan CBC schemes for free, then browse lesson plans, notes, exams and other classroom resources. Pay only when you download a protected document, using M-Pesa or phone-only checkout.
             </p>
+            <div className="mt-6 flex flex-wrap gap-3"><Link href="/scheme/create" className="rounded-xl bg-white px-5 py-3 font-semibold text-teal-700 shadow-lg hover:bg-teal-50">Create a free scheme</Link><Link href="/documents" className="rounded-xl border border-white/40 px-5 py-3 font-semibold text-white hover:bg-white/10">Explore resources</Link><Link href="/login" className="rounded-xl border border-white/40 px-5 py-3 font-semibold text-white hover:bg-white/10">Teacher login</Link></div>
 
             <form action="/documents" method="get" className="mt-8 flex flex-col gap-3 sm:flex-row">
               <div className="relative flex-1">
@@ -50,7 +50,7 @@ export default function HomePage() {
             </form>
 
             <div className="mt-8 flex flex-wrap gap-4 text-sm text-teal-100">
-              <span className="flex items-center gap-1.5"><Zap className="h-4 w-4" /> Instant email delivery</span>
+              <span className="flex items-center gap-1.5"><Zap className="h-4 w-4" /> Free draft creation</span>
               <span className="flex items-center gap-1.5"><ShieldCheck className="h-4 w-4" /> Secure M-Pesa</span>
               <span className="flex items-center gap-1.5"><MessageCircle className="h-4 w-4" /> WhatsApp support</span>
             </div>
@@ -124,6 +124,8 @@ export default function HomePage() {
         </div>
       </section>
 
+      <section className="mx-auto max-w-7xl px-4 py-14 sm:px-6"><div className="grid gap-4 md:grid-cols-3"><Link href="/scheme/create" className="card group p-6 transition hover:border-teal-300 hover:shadow-md"><p className="text-xs font-bold uppercase tracking-wider text-teal-600">Create free</p><h2 className="mt-2 text-xl font-bold text-slate-900 group-hover:text-teal-700">Scheme of Work Generator</h2><p className="mt-2 text-sm leading-6 text-slate-600">Build a structured CBC term scheme, edit the weekly plan and pay only for protected downloads.</p></Link><Link href="/documents?category=lesson-plans" className="card group p-6 transition hover:border-blue-300 hover:shadow-md"><p className="text-xs font-bold uppercase tracking-wider text-blue-600">Classroom ready</p><h2 className="mt-2 text-xl font-bold text-slate-900 group-hover:text-blue-700">Lesson Plans</h2><p className="mt-2 text-sm leading-6 text-slate-600">Browse lesson-plan packs by Kenyan grade, learning area and term.</p></Link><Link href="/documents?category=teachers-notes" className="card group p-6 transition hover:border-orange-300 hover:shadow-md"><p className="text-xs font-bold uppercase tracking-wider text-orange-600">Teacher library</p><h2 className="mt-2 text-xl font-bold text-slate-900 group-hover:text-orange-700">Teaching Notes</h2><p className="mt-2 text-sm leading-6 text-slate-600">Find notes, topical questions and revision resources for your next lesson.</p></Link></div></section>
+
       {/* How it works */}
       <section className="mx-auto max-w-7xl px-4 py-14 sm:px-6">
         <h2 className="text-center text-2xl font-bold text-slate-900">How it works</h2>
@@ -145,7 +147,7 @@ export default function HomePage() {
             {
               step: "3",
               title: "Download instantly",
-              desc: "After payment is confirmed you receive an email with secure download links.",
+              desc: "After payment is confirmed, secure downloads appear on screen and in your account; email is optional.",
             },
           ].map((item) => (
             <div key={item.step} className="text-center">

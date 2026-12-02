@@ -15,7 +15,7 @@ export default function HowItWorksPage() {
     {
       icon: ShoppingCart,
       title: "2. Add to cart & checkout",
-      body: "Add one or more documents. Enter your email and M-Pesa phone number at checkout.",
+      body: "Create and edit schemes for free. For protected resources, enter your M-Pesa phone number; email is optional.",
     },
     {
       icon: Smartphone,
@@ -24,8 +24,8 @@ export default function HowItWorksPage() {
     },
     {
       icon: Mail,
-      title: "4. Receive downloads by email",
-      body: "As soon as Safaricom confirms the payment, we email you secure download links. You can also find them in your account.",
+      title: "4. View and download securely",
+      body: "As soon as Safaricom confirms the payment, secure download links appear on screen and in your account. Email delivery is optional.",
     },
   ];
 

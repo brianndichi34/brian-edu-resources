@@ -4,6 +4,7 @@ import Link from "next/link";
 import { useState } from "react";
 import { signOut, useSession } from "next-auth/react";
 import { Menu, X, ShoppingCart, Search, User } from "lucide-react";
+import { BrandLogo } from "@/components/BrandLogo";
 
 const NAV = [
   { href: "/scheme/create", label: "Create Scheme" },
@@ -27,9 +28,9 @@ export function Header() {
   return (
     <header className="sticky top-0 z-50 border-b border-slate-200 bg-white/95 backdrop-blur">
       <div className="mx-auto flex max-w-7xl items-center justify-between gap-4 px-4 py-3 sm:px-6">
-        <Link href="/" className="flex items-center gap-2 font-bold text-teal-700">
-          <span className="flex h-9 w-9 items-center justify-center rounded-lg bg-teal-600 text-sm font-bold text-white">BE</span>
-          <span className="hidden text-lg tracking-tight sm:inline">BRIAN EDU RESOURCES</span>
+        <Link href="/" className="flex items-center gap-2 font-bold text-teal-700" aria-label="Brian Edu Resources home">
+          <span className="sm:hidden"><BrandLogo compact /></span>
+          <span className="hidden sm:inline"><BrandLogo /></span>
         </Link>
 
         <nav className="hidden items-center gap-1 md:flex">

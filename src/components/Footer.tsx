@@ -1,5 +1,6 @@
 import Link from "next/link";
 import { auth } from "@/lib/auth";
+import { BrandLogo } from "@/components/BrandLogo";
 
 export async function Footer() {
   const session = await auth();
@@ -10,12 +11,7 @@ export async function Footer() {
       <div className="mx-auto max-w-7xl px-4 py-12 sm:px-6">
         <div className="grid gap-8 sm:grid-cols-2 lg:grid-cols-4">
           <div>
-            <div className="flex items-center gap-2 font-bold text-white">
-              <span className="flex h-8 w-8 items-center justify-center rounded-lg bg-teal-600 text-xs font-bold">
-                BE
-              </span>
-              BRIAN EDU RESOURCES
-            </div>
+            <BrandLogo dark />
             <p className="mt-3 text-sm leading-relaxed text-slate-400">
               Quality Kenyan CBC educational documents for teachers, schools and tutors.
               Schemes, lesson plans, notes, exams and more.

@@ -83,6 +83,12 @@ export default async function AccountPage() {
           <p className="mt-2 text-lg font-bold text-slate-900">{formatDate(user.createdAt)}</p>
         </div>
       </div>
+      <div className="mt-6 grid grid-cols-2 gap-3 lg:grid-cols-4">
+        <Link href="/scheme/create" className="rounded-2xl bg-teal-700 p-4 text-sm font-bold text-white shadow-sm hover:bg-teal-800">＋ Create scheme</Link>
+        <Link href="/documents?category=lesson-plans" className="rounded-2xl bg-blue-50 p-4 text-sm font-bold text-blue-800 hover:bg-blue-100">Lesson plans</Link>
+        <Link href="/documents?category=teachers-notes" className="rounded-2xl bg-orange-50 p-4 text-sm font-bold text-orange-800 hover:bg-orange-100">Generate / browse notes</Link>
+        <Link href="/documents" className="rounded-2xl bg-slate-100 p-4 text-sm font-bold text-slate-800 hover:bg-slate-200">Browse resources</Link>
+      </div>
 
       <div className="mt-8 grid gap-8 lg:grid-cols-[1.5fr_1fr]">
         <section className="rounded-2xl border border-slate-200 bg-white p-6 shadow-sm">

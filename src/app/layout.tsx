@@ -31,6 +31,13 @@ export const metadata: Metadata = {
     locale: "en_KE",
     siteName: "BRIAN EDU RESOURCES",
   },
+  icons: {
+    icon: "/brand/brian-tech-education-app-icon.png",
+    apple: "/brand/brian-tech-education-app-icon.png",
+  },
+  manifest: "/manifest.webmanifest",
+  applicationName: "BRIAN EDU RESOURCES",
+  appleWebApp: { capable: true, title: "Brian Edu Resources", statusBarStyle: "default" },
   robots: {
     index: true,
     follow: true,
