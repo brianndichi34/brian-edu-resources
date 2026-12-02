@@ -32,7 +32,7 @@ export default function HomePage() {
             <p className="mt-4 text-lg text-teal-50">
               Create and edit Kenyan CBC schemes for free, then browse lesson plans, notes, exams and other classroom resources. Pay only when you download a protected document, using M-Pesa or phone-only checkout.
             </p>
-            <div className="mt-6 flex flex-wrap gap-3"><Link href="/scheme/create" className="rounded-xl bg-white px-5 py-3 font-semibold text-teal-700 shadow-lg hover:bg-teal-50">Create a free scheme</Link><Link href="/documents" className="rounded-xl border border-white/40 px-5 py-3 font-semibold text-white hover:bg-white/10">Explore resources</Link><Link href="/login" className="rounded-xl border border-white/40 px-5 py-3 font-semibold text-white hover:bg-white/10">Teacher login</Link></div>
+            <div className="mt-6 flex flex-wrap gap-3"><Link href="/scheme/create" className="rounded-xl bg-white px-5 py-3 font-semibold text-teal-700 shadow-lg hover:bg-teal-50">Create a free scheme</Link><Link href="/documents" className="rounded-xl border border-white/40 px-5 py-3 font-semibold text-white hover:bg-white/10">Explore resources</Link><Link href="/register" className="rounded-xl border border-white/40 px-5 py-3 font-semibold text-white hover:bg-white/10">Create free account</Link><Link href="/login" className="rounded-xl border border-white/40 px-5 py-3 font-semibold text-white hover:bg-white/10">Teacher login</Link></div>
 
             <form action="/documents" method="get" className="mt-8 flex flex-col gap-3 sm:flex-row">
               <div className="relative flex-1">

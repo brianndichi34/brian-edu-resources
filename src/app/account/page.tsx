@@ -20,6 +20,7 @@ import prisma from "@/lib/prisma";
 import { refreshGeneratedMaterials } from "@/lib/cbc-generator";
 import { slugify } from "@/lib/utils";
 import { AccountActions } from "@/components/AccountActions";
+import { BrandLogo } from "@/components/BrandLogo";
 
 export const dynamic = "force-dynamic";
 
@@ -115,7 +116,7 @@ export default async function AccountPage() {
         <div className="mx-auto flex max-w-7xl items-center justify-between px-4 py-3 sm:px-6">
           <div className="flex items-center gap-3">
             <Link href="/" aria-label="Open main menu" className="rounded-lg p-1.5 hover:bg-cyan-300"><Menu className="h-6 w-6" /></Link>
-            <Link href="/" className="text-lg font-bold tracking-tight text-cyan-950">BRIAN EDU</Link>
+            <Link href="/" aria-label="BRIAN TECH EDUCATION home"><BrandLogo compact /></Link>
           </div>
           <div className="flex items-center gap-2 text-sm font-semibold sm:gap-3">
             <span className="hidden sm:inline">{user.name || "Teacher"}</span>
