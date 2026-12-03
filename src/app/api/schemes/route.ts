@@ -27,6 +27,15 @@ function storageDiagnostic(error: unknown) {
   return "SCHEME_STORAGE_INIT_FAILED";
 }
 
+function safeDiagnosticDetail(error: unknown) {
+  const candidate = error as { code?: string; message?: string };
+  return `${candidate?.code || "UNKNOWN"}: ${(candidate?.message || "Unknown database error")
+    .split("\n")[0]
+    .replace(/postgres(?:ql)?:\/\/[^\s)]+/gi, "[database-url-redacted]")
+    .replace(/password\s*=\s*[^\s;]+/gi, "password=[redacted]")
+    .slice(0, 280)}`;
+}
+
 export async function POST(req: NextRequest) {
   const parsed = schemaInput.safeParse(await req.json().catch(() => ({})));
   if (!parsed.success) return NextResponse.json({ error: "Choose a Kenyan CBC grade, learning area, term, lessons per week and valid phone number." }, { status: 400 });
@@ -59,6 +68,6 @@ export async function POST(req: NextRequest) {
         : code === "SCHEME_SCHEMA_MISMATCH"
           ? "The production scheme tables are still out of sync with Prisma. Redeploy with the correct production DATABASE_URL so Prisma can synchronize the schema, then retry."
           : "The production database rejected scheme workspace initialization. Check the Vercel runtime logs for the recorded database error.";
-    return NextResponse.json({ error: message, diagnosticCode: code }, { status: 500 });
+    return NextResponse.json({ error: message, diagnosticCode: code, diagnosticDetail: safeDiagnosticDetail(error) }, { status: 500 });
   }
 }
