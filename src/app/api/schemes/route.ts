@@ -18,6 +18,15 @@ const schemaInput = z.object({
   schoolPrograms: z.array(z.object({ name: z.string().trim().min(1).max(100), week: z.number().int().min(1).max(39), days: z.number().int().min(1).max(30) })).max(20).optional().default([]),
 });
 
+function storageDiagnostic(error: unknown) {
+  const candidate = error as { code?: string; message?: string };
+  const message = candidate?.message || "";
+  if (!process.env.DATABASE_URL || ["P1001", "P1011", "P1012", "P1013"].includes(candidate?.code || "") || /can't reach|not found.*DATABASE_URL|environment variable/i.test(message)) return "DB_NOT_CONFIGURED";
+  if (["P1010"].includes(candidate?.code || "") || /permission denied|must be owner|not enough privilege/i.test(message)) return "DB_PERMISSION_DENIED";
+  if (["P2021", "P2022"].includes(candidate?.code || "") || /does not exist|unknown argument|column .* does not exist|type .* does not exist/i.test(message)) return "SCHEME_SCHEMA_MISMATCH";
+  return "SCHEME_STORAGE_INIT_FAILED";
+}
+
 export async function POST(req: NextRequest) {
   const parsed = schemaInput.safeParse(await req.json().catch(() => ({})));
   if (!parsed.success) return NextResponse.json({ error: "Choose a Kenyan CBC grade, learning area, term, lessons per week and valid phone number." }, { status: 400 });
@@ -42,6 +51,14 @@ export async function POST(req: NextRequest) {
     return NextResponse.json({ success: true, schemeId: scheme.id, accessToken, price: scheme.price, status: scheme.status });
   } catch (error) {
     console.error("[schemes/create]", error);
-    return NextResponse.json({ error: "Your scheme could not be saved yet. The database could not initialize the scheme workspace. Please retry once; if the problem continues, ask the administrator to check the production DATABASE_URL and database permissions." }, { status: 500 });
+    const code = storageDiagnostic(error);
+    const message = code === "DB_NOT_CONFIGURED"
+      ? "Production DATABASE_URL is missing or the database cannot be reached. Add the production database connection in Vercel, redeploy, then retry."
+      : code === "DB_PERMISSION_DENIED"
+        ? "The production database user cannot create or alter the scheme workspace. Grant the Vercel database user schema-creation permission, redeploy, then retry."
+        : code === "SCHEME_SCHEMA_MISMATCH"
+          ? "The production scheme tables are still out of sync with Prisma. Redeploy with the correct production DATABASE_URL so Prisma can synchronize the schema, then retry."
+          : "The production database rejected scheme workspace initialization. Check the Vercel runtime logs for the recorded database error.";
+    return NextResponse.json({ error: message, diagnosticCode: code }, { status: 500 });
   }
 }
