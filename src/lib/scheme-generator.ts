@@ -12,18 +12,41 @@ const esc = (value: string) => value.replace(/[&<>"']/g, (char) => ({ "&": "&amp
 const termLabel = (term: Term) => term === "FULL_YEAR" ? "Full Year" : term.replace("TERM_", "Term ");
 
 export type SchoolProgramme = { name: string; week: number; days: number };
+export type SchemeTopic = { strand: string; subStrand: string; topic?: string };
+export type SchemeBreak = { week: number; name: string; days: number };
 
-export function buildSchemeContent(input: { grade: string; subject: string; term: Term; lessonsPerWeek: number; schoolName?: string; setBook?: string; teacherName?: string; schoolPrograms?: SchoolProgramme[] }) {
+export function buildSchemeContent(input: {
+  grade: string;
+  subject: string;
+  term: Term;
+  lessonsPerWeek: number;
+  schoolName?: string;
+  setBook?: string;
+  teacherName?: string;
+  schoolPrograms?: SchoolProgramme[];
+  topics: SchemeTopic[];
+  breaks?: SchemeBreak[];
+}) {
   const weeks = input.term === "FULL_YEAR" ? 39 : 13;
+  const breakWeeks = new Set((input.breaks || []).map((item) => item.week));
+  const teachingWeeks = Array.from({ length: weeks }, (_, index) => index + 1).filter((week) => !breakWeeks.has(week));
   const rows = Array.from({ length: weeks }, (_, index) => {
     const week = index + 1;
-    const strand = `${input.subject} strand ${((index % 6) + 1)}`;
-    const subStrand = `Sub-strand ${((index % 4) + 1)}: guided classroom application`;
+    const breakItem = input.breaks?.find((item) => item.week === week);
+    if (breakItem) {
+      return `<tr class="break-row"><td>${week}</td><td colspan="6"><strong>${esc(breakItem.name)}</strong><br/><small>${breakItem.days} day${breakItem.days === 1 ? "" : "s"} · No regular lessons scheduled</small></td></tr>`;
+    }
+    const teachingIndex = teachingWeeks.indexOf(week);
+    const topicIndex = Math.min(input.topics.length - 1, Math.floor(teachingIndex * input.topics.length / Math.max(1, teachingWeeks.length)));
+    const topic = input.topics[topicIndex];
     const programme = input.schoolPrograms?.find((item) => item.week === week);
-    const programmeLabel = programme ? `<strong>${esc(programme.name)}</strong><br /><small>Week ${programme.week} · ${programme.days} day${programme.days === 1 ? "" : "s"}</small><br />` : "";
-    const programmeNote = programme ? ` School programme: ${esc(programme.name)} scheduled for Week ${programme.week} (${programme.days} day${programme.days === 1 ? "" : "s"}).` : "";
-    return `<tr><td>${week}</td><td>${programmeLabel}${strand}</td><td>${subStrand}</td><td>By the end of the week, the learner should demonstrate relevant CBC knowledge, skills, values and competency in ${esc(input.subject)}.</td><td>Interactive discussion; demonstration; pair or group task; learner practice; reflection.${programmeNote}</td><td>${esc(input.setBook || "KICD curriculum design and approved school resources")}</td><td>Observation checklist, oral questions, learner task and short formative assessment.</td></tr>`;
+    const topicName = topic.topic || topic.subStrand;
+    const programmeLabel = programme ? `<strong>${esc(programme.name)}</strong><br/><small>Week ${programme.week} · ${programme.days} day${programme.days === 1 ? "" : "s"}</small><br/>` : "";
+    const programmeNote = programme ? ` School programme: ${esc(programme.name)} (${programme.days} days).` : "";
+    return `<tr><td>${week}</td><td>${programmeLabel}${esc(topic.strand)}</td><td>${esc(topic.subStrand)}${topic.topic ? `<br/><strong>Topic:</strong> ${esc(topic.topic)}` : ""}</td><td>By the end of the week, the learner should explain and apply key ideas related to ${esc(topicName)} in ${esc(input.subject)}.</td><td>${input.lessonsPerWeek} lessons: introduce the concept; model or demonstrate; guided practice; collaborative learner activity; independent application and reflection.${programmeNote}</td><td>${esc(input.setBook || "Current KICD curriculum design, learner book and locally available materials")}</td><td>Oral questions, observation checklist, learner task and short formative assessment linked to ${esc(topicName)}.</td></tr>`;
   }).join("");
   const programmeSummary = input.schoolPrograms?.length ? `<ul>${input.schoolPrograms.map((item) => `<li><strong>${esc(item.name)}</strong> — Week ${item.week}, ${item.days} day${item.days === 1 ? "" : "s"}</li>`).join("")}</ul>` : "";
-  return `<article class="cbc-scheme"><h1>${esc(input.subject)} Scheme of Work</h1><p><strong>Grade:</strong> ${esc(input.grade)} &nbsp; <strong>Term:</strong> ${termLabel(input.term)} &nbsp; <strong>Lessons per week:</strong> ${input.lessonsPerWeek}</p>${input.schoolName ? `<p><strong>School:</strong> ${esc(input.schoolName)}</p>` : ""}${input.teacherName ? `<p><strong>Teacher:</strong> ${esc(input.teacherName)}</p>` : ""}${input.schoolPrograms?.length ? `<p><strong>School calendar programme schedule:</strong></p>${programmeSummary}` : ""}<p class="note">CBC planning draft. Confirm strands and sub-strands against the current KICD curriculum design and your school calendar before classroom use.</p><table><thead><tr><th>Week</th><th>Strand / programme</th><th>Sub-strand</th><th>Specific learning outcomes</th><th>Learning experiences</th><th>Resources</th><th>Assessment</th></tr></thead><tbody>${rows}</tbody></table></article>`;
+  const breakSummary = input.breaks?.length ? `<p><strong>Term interruptions:</strong></p><ul>${input.breaks.map((item) => `<li>${esc(item.name)} — Week ${item.week}, ${item.days} day${item.days === 1 ? "" : "s"}</li>`).join("")}</ul>` : "";
+  const topicSummary = `<p><strong>Topics covered:</strong> ${input.topics.map((item) => esc(item.topic || item.subStrand)).join("; ")}</p>`;
+  return `<article class="cbc-scheme"><h1>${esc(input.subject)} Scheme of Work</h1><p><strong>Grade:</strong> ${esc(input.grade)} &nbsp; <strong>Term:</strong> ${termLabel(input.term)} &nbsp; <strong>Lessons per week:</strong> ${input.lessonsPerWeek}</p>${input.schoolName ? `<p><strong>School:</strong> ${esc(input.schoolName)}</p>` : ""}${input.teacherName ? `<p><strong>Teacher:</strong> ${esc(input.teacherName)}</p>` : ""}${topicSummary}${breakSummary}${input.schoolPrograms?.length ? `<p><strong>School calendar programme schedule:</strong></p>${programmeSummary}` : ""}<p class="note">Teacher-editable CBC planning draft. Topics and sub-topics are distributed across teaching weeks, excluding listed breaks. Verify exact learning outcomes against the current KICD curriculum design before classroom use.</p><table><thead><tr><th>Week</th><th>Strand</th><th>Sub-strand / topic</th><th>Specific learning outcomes</th><th>Learning experiences</th><th>Resources</th><th>Assessment</th></tr></thead><tbody>${rows}</tbody></table></article>`;
 }
