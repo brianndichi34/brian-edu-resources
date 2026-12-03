@@ -1,4 +1,5 @@
 import { redirect } from "next/navigation";
+import { Activity, BookOpenCheck, CreditCard, FileStack, Gauge, ShieldCheck, Users } from "lucide-react";
 import { auth } from "@/lib/auth";
 import prisma from "@/lib/prisma";
 import { ensureResourceCatalog } from "@/lib/catalog";
@@ -9,28 +10,14 @@ export const dynamic = "force-dynamic";
 export default async function AdminPage() {
   const session = await auth();
   if (session?.user?.role !== "ADMIN") redirect("/login");
-
   await ensureResourceCatalog(prisma);
-  const [categories, grades, subjects, generatedMaterials] = await Promise.all([
+  const [categories, grades, subjects, generatedMaterials, users, documents, paidOrders, pendingOrders, revenue] = await Promise.all([
     prisma.category.findMany({ where: { isActive: true }, orderBy: { sortOrder: "asc" }, select: { id: true, name: true } }),
     prisma.grade.findMany({ where: { isActive: true }, orderBy: { sortOrder: "asc" }, select: { id: true, name: true, slug: true } }),
     prisma.subject.findMany({ where: { isActive: true }, orderBy: { name: "asc" }, select: { id: true, name: true } }),
-    prisma.document.findMany({
-      where: { origin: "GENERATED" },
-      orderBy: [{ lastRefreshedAt: "desc" }, { title: "asc" }],
-      take: 200,
-      select: { id: true, title: true, slug: true, price: true, isActive: true, lastRefreshedAt: true, grade: { select: { name: true } }, subject: { select: { name: true } }, category: { select: { name: true } } },
-    }),
+    prisma.document.findMany({ where: { origin: "GENERATED" }, orderBy: [{ lastRefreshedAt: "desc" }, { title: "asc" }], take: 200, select: { id: true, title: true, slug: true, price: true, isActive: true, lastRefreshedAt: true, grade: { select: { name: true } }, subject: { select: { name: true } }, category: { select: { name: true } } } }),
+    prisma.user.count(), prisma.document.count({ where: { isActive: true } }), prisma.order.count({ where: { status: "PAID" } }), prisma.order.count({ where: { status: "PENDING" } }), prisma.order.aggregate({ where: { status: "PAID" }, _sum: { totalAmount: true } }),
   ]);
-
-  return (
-    <div className="mx-auto max-w-7xl px-4 py-10 sm:px-6">
-      <div className="mb-8">
-        <p className="text-xs font-bold uppercase tracking-[.18em] text-teal-600">Administrator workspace</p>
-        <h1 className="mt-2 text-3xl font-bold text-slate-900">CBC content and payments</h1>
-        <p className="mt-2 max-w-3xl text-slate-600">Generate and inspect original CBC-aligned drafts, publish reviewed files, control payments and monitor M-Pesa orders from one place.</p>
-      </div>
-      <AdminConsole categories={categories} grades={grades} subjects={subjects} generatedMaterials={generatedMaterials.map((item) => ({ ...item, lastRefreshedAt: item.lastRefreshedAt?.toISOString() || null }))} />
-    </div>
-  );
+  const metrics = [{ label: "Active resources", value: documents.toLocaleString("en-KE"), icon: FileStack, color: "text-cyan-700 bg-cyan-50" }, { label: "Generated drafts", value: generatedMaterials.length.toLocaleString("en-KE"), icon: BookOpenCheck, color: "text-indigo-700 bg-indigo-50" }, { label: "Paid orders", value: paidOrders.toLocaleString("en-KE"), icon: CreditCard, color: "text-emerald-700 bg-emerald-50" }, { label: "Revenue recorded", value: `KES ${(revenue._sum.totalAmount || 0).toLocaleString("en-KE")}`, icon: Gauge, color: "text-amber-700 bg-amber-50" }];
+  return <div className="min-h-screen bg-[#f7fbfc]"><div className="border-b border-slate-200 bg-[#0b2530] text-white"><div className="mx-auto max-w-7xl px-4 py-10 sm:px-6"><div className="flex flex-col justify-between gap-6 md:flex-row md:items-end"><div><div className="flex items-center gap-2 text-xs font-black uppercase tracking-[.18em] text-cyan-200"><ShieldCheck className="h-4 w-4" /> Private control room</div><h1 className="mt-3 text-3xl font-black tracking-tight sm:text-4xl">CBC platform operations</h1><p className="mt-3 max-w-2xl text-sm leading-6 text-slate-300">Generate and review materials, control pricing, diagnose Daraja readiness, inspect transaction references and manage protected downloads from one workspace.</p></div><div className="flex items-center gap-2 rounded-2xl border border-white/10 bg-white/5 px-4 py-3 text-sm"><Activity className="h-4 w-4 text-cyan-300" /><span>System online</span><span className="h-2 w-2 rounded-full bg-emerald-400" /></div></div></div></div><main className="mx-auto max-w-7xl px-4 py-8 sm:px-6"><div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">{metrics.map((metric) => <div key={metric.label} className="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm"><div className="flex items-center justify-between"><span className={`flex h-10 w-10 items-center justify-center rounded-xl ${metric.color}`}><metric.icon className="h-5 w-5" /></span><span className="text-xs font-bold text-slate-400">LIVE</span></div><p className="mt-5 text-2xl font-black text-slate-900">{metric.value}</p><p className="mt-1 text-sm font-semibold text-slate-500">{metric.label}</p></div>)}</div><div className="mt-5 grid gap-3 sm:grid-cols-3"><div className="rounded-2xl border border-amber-200 bg-amber-50 p-4"><p className="text-xs font-black uppercase tracking-[.14em] text-amber-800">Pending attention</p><p className="mt-2 text-2xl font-black text-amber-950">{pendingOrders}</p><p className="mt-1 text-sm text-amber-900/70">orders awaiting payment confirmation</p></div><div className="rounded-2xl border border-indigo-200 bg-indigo-50 p-4"><p className="text-xs font-black uppercase tracking-[.14em] text-indigo-800">Catalog coverage</p><p className="mt-2 text-2xl font-black text-indigo-950">{grades.length} levels · {subjects.length} areas</p><p className="mt-1 text-sm text-indigo-900/70">active CBC selectors available to teachers</p></div><div className="rounded-2xl border border-cyan-200 bg-cyan-50 p-4"><p className="text-xs font-black uppercase tracking-[.14em] text-cyan-800">Accounts</p><p className="mt-2 inline-flex items-center gap-2 text-2xl font-black text-cyan-950"><Users className="h-6 w-6" /> {users}</p><p className="mt-1 text-sm text-cyan-900/70">registered teachers and administrators</p></div></div><div className="mt-8"><AdminConsole categories={categories} grades={grades} subjects={subjects} generatedMaterials={generatedMaterials.map((item) => ({ ...item, lastRefreshedAt: item.lastRefreshedAt?.toISOString() || null }))} /></div></main></div>;
 }
