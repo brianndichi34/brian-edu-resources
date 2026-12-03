@@ -27,14 +27,23 @@ export function AdminConsole({ categories, grades, subjects, generatedMaterials 
   const [lastPaymentError, setLastPaymentError] = useState("");
   const [lastPaymentErrorAt, setLastPaymentErrorAt] = useState<string | null>(null);
   const [testingPayment, setTestingPayment] = useState(false);
+  const [watermarkEnabled, setWatermarkEnabled] = useState(true);
+  const [watermarkOpacity, setWatermarkOpacity] = useState(0.045);
+  const [watermarkSize, setWatermarkSize] = useState(460);
+  const [savingWatermark, setSavingWatermark] = useState(false);
 
   async function load() {
-    const [ordersResponse, settingsResponse] = await Promise.all([
+    const [ordersResponse, settingsResponse, brandingResponse] = await Promise.all([
       fetch("/api/admin/orders"),
       fetch("/api/admin/settings/payments"),
+      fetch("/api/admin/settings/branding", { cache: "no-store" }),
     ]);
     const ordersData = await ordersResponse.json().catch(() => ({}));
     const settings = await settingsResponse.json().catch(() => ({}));
+    const branding = await brandingResponse.json().catch(() => ({}));
+    setWatermarkEnabled(branding.enabled !== false);
+    setWatermarkOpacity(Number(branding.opacity ?? 0.045));
+    setWatermarkSize(Number(branding.size ?? 460));
     setOrders(ordersData.orders || []);
     setPaymentsEnabled(settings.paymentsEnabled !== false);
     setAutoPrice(String(settings.autoResourcePrice ?? 50));
@@ -82,6 +91,23 @@ export function AdminConsole({ categories, grades, subjects, generatedMaterials 
     else setNotice("Payment and pricing controls saved.");
   }
 
+  async function saveWatermarkSettings() {
+    setSavingWatermark(true);
+    setError("");
+    const response = await fetch("/api/admin/settings/branding", {
+      method: "PATCH",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ enabled: watermarkEnabled, opacity: watermarkOpacity, size: watermarkSize }),
+    });
+    const data = await response.json().catch(() => ({}));
+    setSavingWatermark(false);
+    if (!response.ok) setError(data.error || "Could not save watermark settings.");
+    else {
+      setNotice(watermarkEnabled ? "Brand watermark settings saved." : "Brand watermark removed from the site.");
+      window.location.reload();
+    }
+  }
+
   async function testPaymentConnection() {
     setTestingPayment(true);
     setError("");
@@ -123,6 +149,42 @@ export function AdminConsole({ categories, grades, subjects, generatedMaterials 
       {notice && <div className="auth-alert auth-alert-success" role="status">{notice}</div>}
       {error && <div className="auth-alert auth-alert-error" role="alert">{error}</div>}
       {lastPaymentError && <div className="rounded-xl border border-rose-200 bg-rose-50 p-4 text-sm text-rose-900" role="alert"><p className="font-bold">Latest automatic M-Pesa error</p><p className="mt-1 break-words">{lastPaymentError}</p><p className="mt-2 text-xs text-rose-700">{lastPaymentErrorAt ? `Recorded ${new Date(lastPaymentErrorAt).toLocaleString("en-KE")}.` : "Recently recorded."} Check the Daraja readiness checklist below, correct the Vercel variable, then retry the automatic prompt.</p></div>}
+
+      <section className="card overflow-hidden border-amber-200">
+        <div className="border-b border-slate-200 p-6">
+          <p className="text-xs font-bold uppercase tracking-wider text-amber-700">Brand appearance</p>
+          <h2 className="mt-2 text-xl font-bold">Background watermark controls</h2>
+          <p className="mt-2 text-sm text-slate-600">Monitor the faint BRIAN TECH EDUCATION emblem behind the site, adjust its visibility, or remove it without deleting the app logo.</p>
+        </div>
+        <div className="grid gap-5 p-6 md:grid-cols-[1fr_240px]">
+          <div className="space-y-4">
+            <label className="flex items-center gap-3 text-sm font-semibold text-slate-800">
+              <input type="checkbox" checked={watermarkEnabled} onChange={(event) => setWatermarkEnabled(event.target.checked)} />
+              Show watermark across the website
+            </label>
+            <label className="block text-sm font-medium text-slate-700">Shadow visibility · {Math.round(watermarkOpacity * 1000) / 10}%
+              <input className="mt-2 w-full accent-amber-600" type="range" min="0.01" max="0.12" step="0.005" value={watermarkOpacity} onChange={(event) => setWatermarkOpacity(Number(event.target.value))} disabled={!watermarkEnabled} />
+              <span className="mt-1 flex justify-between text-xs text-slate-400"><span>Very faint</span><span>More visible</span></span>
+            </label>
+            <label className="block text-sm font-medium text-slate-700">Emblem size · {watermarkSize}px
+              <input className="mt-2 w-full accent-amber-600" type="range" min="180" max="900" step="20" value={watermarkSize} onChange={(event) => setWatermarkSize(Number(event.target.value))} disabled={!watermarkEnabled} />
+            </label>
+            <div className="flex flex-wrap gap-2">
+              <button type="button" className="btn-primary" onClick={saveWatermarkSettings} disabled={savingWatermark}>{savingWatermark ? "Saving…" : "Save appearance"}</button>
+              <button type="button" className="btn-secondary" onClick={() => { setWatermarkEnabled(false); setWatermarkOpacity(0.045); setWatermarkSize(460); }}>Remove watermark</button>
+              <button type="button" className="btn-secondary" onClick={() => { setWatermarkEnabled(true); setWatermarkOpacity(0.045); setWatermarkSize(460); }}>Restore default</button>
+            </div>
+            <p className="text-xs text-slate-500">Changes are stored in the site settings database. The preview below is representative; saved settings apply across public and dashboard pages after reload.</p>
+          </div>
+          <div className="flex min-h-[210px] items-center justify-center overflow-hidden rounded-2xl border border-slate-200 bg-slate-50 p-4">
+            <div className="relative flex h-full min-h-[180px] w-full items-center justify-center rounded-xl bg-white">
+              {watermarkEnabled && <img src="/brand/brian-tech-education-app-icon.svg" alt="" aria-hidden="true" className="absolute h-auto max-w-[90%]" style={{ width: Math.min(watermarkSize, 200), opacity: watermarkOpacity }} />}
+              <span className="relative z-10 text-center text-xs font-semibold text-slate-500">BRIAN TECH EDUCATION<br />Background preview</span>
+              {!watermarkEnabled && <span className="absolute bottom-3 rounded-full bg-slate-100 px-3 py-1 text-[10px] font-bold text-slate-500">WATERMARK OFF</span>}
+            </div>
+          </div>
+        </div>
+      </section>
 
       <div className="grid gap-5 lg:grid-cols-2">
         <section className="card p-6">
