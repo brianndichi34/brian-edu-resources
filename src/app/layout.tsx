@@ -32,8 +32,8 @@ export const metadata: Metadata = {
     siteName: "BRIAN EDU RESOURCES",
   },
   icons: {
-    icon: "/brand/brian-tech-education-app-icon.png",
-    apple: "/brand/brian-tech-education-app-icon.png",
+    icon: "/brand/brian-tech-education-app-icon.svg",
+    apple: "/brand/brian-tech-education-app-icon.svg",
   },
   manifest: "/manifest.webmanifest",
   applicationName: "BRIAN EDU RESOURCES",
