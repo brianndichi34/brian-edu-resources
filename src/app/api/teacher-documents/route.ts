@@ -42,7 +42,7 @@ export async function POST(req: NextRequest) {
     <h1>${escapeHtml(data.title)}</h1><p class="subtitle">${escapeHtml(data.subtitle)}</p><div class="meta">${metadata}</div>
     ${sections}<footer>Teacher-prepared document · Review curriculum references and adapt to your learners</footer></body></html>`;
 
-    const buffer = await htmlToDocx(html, null, {
+    const buffer = await htmlToDocx(html, undefined, {
       pageSize: { width: 11906, height: 16838 },
       margins: { top: 900, right: 900, bottom: 900, left: 900 },
       title: data.title,
