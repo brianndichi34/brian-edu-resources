@@ -256,6 +256,9 @@ model Scheme {
   term           Term         @default(TERM_1)
   lessonsPerWeek Int          @default(5)
   setBook        String?
+  curriculumStart String?
+  curriculumEnd   String?
+  textbookToc     String?      @db.Text
   content        String       @db.Text
   price          Int          @default(50)
   status         SchemeStatus @default(DRAFT)
