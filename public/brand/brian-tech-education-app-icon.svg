@@ -1,0 +1,10 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">
+<defs><linearGradient id="bg" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#071B49"/><stop offset="1" stop-color="#123F91"/></linearGradient><linearGradient id="gold" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#FFE56B"/><stop offset="1" stop-color="#E9A900"/></linearGradient></defs>
+<circle cx="256" cy="256" r="245" fill="url(#bg)" stroke="url(#gold)" stroke-width="14"/><circle cx="256" cy="256" r="222" fill="none" stroke="#54C9F4" stroke-width="5"/>
+<path d="M115 204 256 139l141 65-141 66z" fill="#F7FAFF" stroke="url(#gold)" stroke-width="8" stroke-linejoin="round"/><path d="M166 222v50c53 38 127 38 180 0v-50l-90 42z" fill="#0B2C68"/><path d="M391 205v68" stroke="#FFD44C" stroke-width="10" stroke-linecap="round"/><circle cx="391" cy="283" r="12" fill="#FFD44C"/>
+<path d="M142 326q57-42 114 0 57-42 114 0v65q-57-40-114 0-57-40-114 0z" fill="#F8FBFF" stroke="#E8B526" stroke-width="8" stroke-linejoin="round"/><path d="M256 326v65" stroke="#0B2C68" stroke-width="6"/>
+<path d="M183 302c-32-32-28-62 1-82 22 19 27 48 1 82zm146 0c32-32 28-62-1-82-22 19-27 48-1 82z" fill="#35B66A" stroke="#EAF8EF" stroke-width="4"/>
+<path d="M256 285c-20-17-20-37 0-54 20 17 20 37 0 54z" fill="#25A9E0"/>
+<text x="256" y="448" text-anchor="middle" font-family="Arial,sans-serif" font-size="54" font-weight="900" letter-spacing="3" fill="#FFFFFF">BTE</text>
+<path d="M150 465h212" stroke="url(#gold)" stroke-width="7" stroke-linecap="round"/>
+</svg>
