@@ -255,6 +255,7 @@ model Scheme {
   subject        String
   term           Term         @default(TERM_1)
   lessonsPerWeek Int          @default(5)
+  firstTeachingWeek Int       @default(1)
   setBook        String?
   curriculumStart String?
   curriculumEnd   String?

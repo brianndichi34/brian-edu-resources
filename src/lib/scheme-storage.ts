@@ -43,6 +43,7 @@ export async function ensureSchemeStorage() {
       "subject" TEXT NOT NULL,
       "term" "Term" NOT NULL DEFAULT 'TERM_1'::"Term",
       "lessonsPerWeek" INTEGER NOT NULL DEFAULT 5,
+      "firstTeachingWeek" INTEGER NOT NULL DEFAULT 1,
       "setBook" TEXT,
       "curriculumStart" TEXT,
       "curriculumEnd" TEXT,
@@ -63,6 +64,7 @@ export async function ensureSchemeStorage() {
   await prisma.$executeRawUnsafe(`ALTER TABLE "schemes" ADD COLUMN IF NOT EXISTS "subject" TEXT`);
   await prisma.$executeRawUnsafe(`ALTER TABLE "schemes" ADD COLUMN IF NOT EXISTS "term" "Term" NOT NULL DEFAULT 'TERM_1'::"Term"`);
   await prisma.$executeRawUnsafe(`ALTER TABLE "schemes" ADD COLUMN IF NOT EXISTS "lessonsPerWeek" INTEGER NOT NULL DEFAULT 5`);
+  await prisma.$executeRawUnsafe(`ALTER TABLE "schemes" ADD COLUMN IF NOT EXISTS "firstTeachingWeek" INTEGER NOT NULL DEFAULT 1`);
   await prisma.$executeRawUnsafe(`ALTER TABLE "schemes" ADD COLUMN IF NOT EXISTS "setBook" TEXT`);
   await prisma.$executeRawUnsafe(`ALTER TABLE "schemes" ADD COLUMN IF NOT EXISTS "curriculumStart" TEXT`);
   await prisma.$executeRawUnsafe(`ALTER TABLE "schemes" ADD COLUMN IF NOT EXISTS "curriculumEnd" TEXT`);

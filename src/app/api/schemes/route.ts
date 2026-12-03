@@ -11,6 +11,7 @@ const schemaInput = z.object({
   subject: z.enum(CBC_SUBJECTS),
   term: z.enum(["TERM_1", "TERM_2", "TERM_3", "FULL_YEAR"]),
   lessonsPerWeek: z.number().int().min(1).max(20),
+  firstTeachingWeek: z.number().int().min(1).max(39).optional().default(1),
   schoolName: z.string().trim().max(120).optional().default(""),
   setBook: z.string().trim().max(160).optional().default(""),
   curriculumStart: z.string().trim().max(160).optional().default(""),

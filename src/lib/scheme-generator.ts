@@ -31,6 +31,7 @@ export function buildSchemeContent(input: {
   subject: string;
   term: Term;
   lessonsPerWeek: number;
+  firstTeachingWeek?: number;
   schoolName?: string;
   setBook?: string;
   curriculumStart?: string;
@@ -42,10 +43,12 @@ export function buildSchemeContent(input: {
   breaks?: SchemeBreak[];
 }) {
   const weeks = input.term === "FULL_YEAR" ? 39 : 13;
+  const firstTeachingWeek = Math.max(1, Math.min(weeks, input.firstTeachingWeek || 1));
   const breakWeeks = new Set((input.breaks || []).map((item) => item.week));
-  const teachingWeeks = Array.from({ length: weeks }, (_, index) => index + 1).filter((week) => !breakWeeks.has(week));
+  const teachingWeeks = Array.from({ length: weeks }, (_, index) => index + 1).filter((week) => week >= firstTeachingWeek && !breakWeeks.has(week));
   const rows = Array.from({ length: weeks }, (_, index) => {
     const week = index + 1;
+    if (week < firstTeachingWeek) return `<tr class="pre-teaching-row"><td>${week}</td><td colspan="6"><strong>Preparation / school opening period</strong><br/><small>Regular teaching begins in Week ${firstTeachingWeek}</small></td></tr>`;
     const breakItem = input.breaks?.find((item) => item.week === week);
     if (breakItem) {
       return `<tr class="break-row"><td>${week}</td><td colspan="6"><strong>${esc(breakItem.name)}</strong><br/><small>${breakItem.days} day${breakItem.days === 1 ? "" : "s"} · No regular lessons scheduled</small></td></tr>`;
@@ -64,7 +67,8 @@ export function buildSchemeContent(input: {
   const breakSummary = input.breaks?.length ? `<p><strong>Term interruptions:</strong></p><ul>${input.breaks.map((item) => `<li>${esc(item.name)} — Week ${item.week}, ${item.days} day${item.days === 1 ? "" : "s"}</li>`).join("")}</ul>` : "";
   const topicSummary = `<p><strong>Topics covered:</strong> ${input.topics.map((item) => esc(item.topic || item.subStrand)).join("; ")}</p>`;
   const rangeSummary = input.curriculumStart ? `<p><strong>Curriculum range:</strong> ${esc(input.curriculumStart)}${input.curriculumEnd && input.curriculumEnd !== input.curriculumStart ? ` → ${esc(input.curriculumEnd)}` : ""}</p>` : "";
+  const startWeekSummary = `<p><strong>First teaching week:</strong> Week ${firstTeachingWeek}</p>`;
   const tocSummary = input.textbookToc ? `<p class="note"><strong>Textbook page map:</strong> uploaded table of contents used where a topic match was found. Check page references against the edition in use.</p>` : "";
   const cover = `<section class="scheme-cover"><p class="brand">BRIAN TECH EDUCATION · BRIAN EDU RESOURCES</p><h1>${esc(input.subject)} Scheme of Work</h1><p class="cover-subtitle">Kenyan Competency-Based Curriculum planning document</p><div class="cover-meta"><span><strong>Grade</strong>${esc(input.grade)}</span><span><strong>Term</strong>${termLabel(input.term)}</span><span><strong>Lessons per week</strong>${input.lessonsPerWeek}</span></div>${input.schoolName ? `<p class="cover-school"><strong>School:</strong> ${esc(input.schoolName)}</p>` : ""}${input.teacherName ? `<p class="cover-school"><strong>Teacher:</strong> ${esc(input.teacherName)}</p>` : ""}</section>`;
-  return `<article class="cbc-scheme">${cover}<section class="scheme-summary"><h2>Planning summary</h2><p><strong>Learning area:</strong> ${esc(input.subject)} &nbsp; <strong>Coverage:</strong> ${input.topics.length} selected topic${input.topics.length === 1 ? "" : "s"} across ${weeks} weeks</p>${rangeSummary}${topicSummary}${breakSummary}${input.schoolPrograms?.length ? `<p><strong>School calendar programme schedule:</strong></p>${programmeSummary}` : ""}${tocSummary}</section><h2 class="weekly-heading">Weekly scheme of work</h2><p class="note">Teacher-editable CBC planning draft. Topics and sub-topics are distributed across teaching weeks, excluding listed breaks. Verify exact learning outcomes against the current KICD curriculum design before classroom use.</p><table><thead><tr><th>Week</th><th>Strand</th><th>Sub-strand / topic</th><th>Specific learning outcomes</th><th>Learning experiences</th><th>Resources</th><th>Assessment</th></tr></thead><tbody>${rows}</tbody></table></article>`;
+  return `<article class="cbc-scheme">${cover}<section class="scheme-summary"><h2>Planning summary</h2><p><strong>Learning area:</strong> ${esc(input.subject)} &nbsp; <strong>Coverage:</strong> ${input.topics.length} selected strand${input.topics.length === 1 ? "" : "s"} / substrand${input.topics.length === 1 ? "" : "s"} across ${weeks} weeks</p>${startWeekSummary}${rangeSummary}${topicSummary}${breakSummary}${input.schoolPrograms?.length ? `<p><strong>School calendar programme schedule:</strong></p>${programmeSummary}` : ""}${tocSummary}</section><h2 class="weekly-heading">Weekly scheme of work</h2><p class="note">Teacher-editable CBC planning draft. Strands and substrands are distributed across teaching weeks from the selected first teaching week, excluding listed breaks. Verify exact learning outcomes against the current KICD curriculum design before classroom use.</p><table><thead><tr><th>Week</th><th>Strand</th><th>Substrand / topic</th><th>Specific learning outcomes</th><th>Learning experiences</th><th>Resources</th><th>Assessment</th></tr></thead><tbody>${rows}</tbody></table></article>`;
 }
