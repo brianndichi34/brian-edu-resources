@@ -143,20 +143,20 @@ export default async function AccountPage() {
           <div className="hidden h-12 w-12 shrink-0 items-center justify-center rounded-full bg-blue-600 text-sm font-bold text-white sm:flex">{initials}</div>
         </section>
 
-        <section className="mt-6 flex items-center justify-between rounded-3xl bg-gradient-to-r from-blue-800 via-blue-700 to-blue-600 p-6 text-white shadow-lg sm:p-8">
+        <section className="mt-6 flex items-center justify-between gap-4 rounded-3xl bg-gradient-to-r from-[#123c52] via-blue-800 to-indigo-700 p-6 text-white shadow-lg sm:p-8">
           <div>
-            <p className="text-sm text-blue-100">Utility Wallet Balance</p>
-            <p className="mt-2 text-3xl font-extrabold">KES 0</p>
-            <p className="mt-2 text-xs text-blue-100">{automated.length} automated CBC resources available</p>
+            <p className="text-sm font-semibold text-cyan-100">Your teaching resource hub</p>
+            <p className="mt-2 text-2xl font-extrabold sm:text-3xl">Plan. Create. Teach.</p>
+            <p className="mt-2 text-xs text-blue-100">{automated.length} ready-made CBC resources available · Create and preview your own drafts free</p>
           </div>
-          <Link href="/documents" className="rounded-xl border border-white/40 bg-white/10 px-4 py-3 text-sm font-bold backdrop-blur hover:bg-white/20">+ Top Up</Link>
+          <Link href="/documents" className="shrink-0 rounded-xl border border-white/40 bg-white/10 px-4 py-3 text-sm font-bold backdrop-blur transition hover:bg-white/20">Browse resources</Link>
         </section>
 
         <section className="mt-6 grid grid-cols-2 gap-3 sm:grid-cols-4">
-          <Link href="/scheme/create" className="dashboard-action"><span className="dashboard-action-icon bg-blue-50 text-blue-700"><FileText className="h-6 w-6" /></span><span>Create Scheme</span></Link>
-          <Link href="/lesson-plan/create" className="dashboard-action"><span className="dashboard-action-icon bg-emerald-50 text-emerald-700"><BookOpen className="h-6 w-6" /></span><span>Lesson Plans</span></Link>
-          <Link href="/account#my-schemes" className="dashboard-action"><span className="dashboard-action-icon bg-orange-50 text-orange-600"><ClipboardList className="h-6 w-6" /></span><span>My Schemes</span></Link>
-          <Link href="/documents" className="dashboard-action"><span className="dashboard-action-icon bg-purple-50 text-purple-700"><Gift className="h-6 w-6" /></span><span>Earn</span></Link>
+          <Link href="/scheme/create" className="dashboard-action"><span className="dashboard-action-icon bg-blue-50 text-blue-700"><FileText className="h-6 w-6" /></span><span>Create Scheme</span><span className="text-xs font-normal text-slate-500">Customise term plan</span></Link>
+          <Link href="/lesson-plan/create" className="dashboard-action"><span className="dashboard-action-icon bg-emerald-50 text-emerald-700"><BookOpen className="h-6 w-6" /></span><span>Lesson Plans</span><span className="text-xs font-normal text-slate-500">Prepare a lesson</span></Link>
+          <Link href="/documents?category=schemes-of-work" className="dashboard-action"><span className="dashboard-action-icon bg-orange-50 text-orange-600"><ClipboardList className="h-6 w-6" /></span><span>Ready Schemes</span><span className="text-xs font-normal text-slate-500">Browse templates</span></Link>
+          <Link href="/account#downloads" className="dashboard-action"><span className="dashboard-action-icon bg-purple-50 text-purple-700"><Gift className="h-6 w-6" /></span><span>My Downloads</span><span className="text-xs font-normal text-slate-500">Open purchased files</span></Link>
         </section>
 
         <section id="my-schemes" className="mt-8">
