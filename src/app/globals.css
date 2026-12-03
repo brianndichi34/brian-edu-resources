@@ -95,3 +95,24 @@ body {
 .auth-doodle-star { @apply right-[8%] top-[9%] text-orange-300; }
 .auth-doodle-pencil { @apply bottom-[8%] left-[7%] rotate-12 text-teal-300; }
 @media (max-width: 1023px) { .auth-welcome-copy { @apply mt-10; } .auth-learning-note { @apply mt-10; } }
+
+/* Print only the generated teacher document, not the dashboard or editor controls. */
+@media print {
+  @page { size: A4 portrait; margin: 14mm; }
+  body * { visibility: hidden !important; }
+  .teacher-document-preview, .teacher-document-preview * { visibility: visible !important; }
+  .teacher-document-preview {
+    position: absolute !important;
+    left: 0 !important;
+    top: 0 !important;
+    width: 100% !important;
+    max-width: none !important;
+    margin: 0 !important;
+    border: 0 !important;
+    border-radius: 0 !important;
+    box-shadow: none !important;
+    padding: 0 !important;
+  }
+  .no-print { display: none !important; }
+  .teacher-document-preview section { break-inside: avoid; }
+}
