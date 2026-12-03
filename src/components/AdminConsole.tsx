@@ -94,17 +94,19 @@ export function AdminConsole({ categories, grades, subjects, generatedMaterials 
   async function saveWatermarkSettings() {
     setSavingWatermark(true);
     setError("");
-    const response = await fetch("/api/admin/settings/branding", {
-      method: "PATCH",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ enabled: watermarkEnabled, opacity: watermarkOpacity, size: watermarkSize }),
-    });
-    const data = await response.json().catch(() => ({}));
-    setSavingWatermark(false);
-    if (!response.ok) setError(data.error || "Could not save watermark settings.");
-    else {
-      setNotice(watermarkEnabled ? "Brand watermark settings saved." : "Brand watermark removed from the site.");
-      window.location.reload();
+    try {
+      const response = await fetch("/api/admin/settings/branding", {
+        method: "PATCH",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ enabled: watermarkEnabled, opacity: watermarkOpacity, size: watermarkSize }),
+      });
+      const data = await response.json().catch(() => ({}));
+      if (!response.ok) setError(data.error || "Could not save watermark settings.");
+      else window.location.reload();
+    } catch {
+      setError("Network error: watermark settings were not saved. Check your connection and retry.");
+    } finally {
+      setSavingWatermark(false);
     }
   }
 
@@ -178,7 +180,7 @@ export function AdminConsole({ categories, grades, subjects, generatedMaterials 
           </div>
           <div className="flex min-h-[210px] items-center justify-center overflow-hidden rounded-2xl border border-slate-200 bg-slate-50 p-4">
             <div className="relative flex h-full min-h-[180px] w-full items-center justify-center rounded-xl bg-white">
-              {watermarkEnabled && <img src="/brand/brian-tech-education-app-icon.svg" alt="" aria-hidden="true" className="absolute h-auto max-w-[90%]" style={{ width: Math.min(watermarkSize, 200), opacity: watermarkOpacity }} />}
+              {watermarkEnabled && <div aria-hidden="true" className="absolute aspect-square max-w-[90%]" style={{ width: Math.min(watermarkSize, 200), opacity: watermarkOpacity, backgroundImage: "url('/brand/brian-tech-education-app-icon.svg')", backgroundPosition: "center", backgroundRepeat: "no-repeat", backgroundSize: "contain" }} />}
               <span className="relative z-10 text-center text-xs font-semibold text-slate-500">BRIAN TECH EDUCATION<br />Background preview</span>
               {!watermarkEnabled && <span className="absolute bottom-3 rounded-full bg-slate-100 px-3 py-1 text-[10px] font-bold text-slate-500">WATERMARK OFF</span>}
             </div>
