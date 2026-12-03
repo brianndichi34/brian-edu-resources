@@ -250,6 +250,7 @@ model Scheme {
   phone          String
   title          String
   schoolName     String?
+  teacherName    String?
   grade          String
   subject        String
   term           Term         @default(TERM_1)
