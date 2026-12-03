@@ -15,6 +15,8 @@ const schemaInput = z.object({
   setBook: z.string().trim().max(160).optional().default(""),
   phone: z.string().trim().min(9).max(15),
   teacherName: z.string().trim().max(120).optional().default(""),
+  topics: z.array(z.object({ strand: z.string().trim().min(1).max(120), subStrand: z.string().trim().min(1).max(160), topic: z.string().trim().max(200).optional().default("") })).min(1).max(120),
+  breaks: z.array(z.object({ week: z.number().int().min(1).max(39), name: z.string().trim().min(1).max(100), days: z.number().int().min(1).max(30) })).max(20).optional().default([]),
   schoolPrograms: z.array(z.object({ name: z.string().trim().min(1).max(100), week: z.number().int().min(1).max(39), days: z.number().int().min(1).max(30) })).max(20).optional().default([]),
 });
 
@@ -45,14 +47,14 @@ export async function POST(req: NextRequest) {
     const priceSetting = await prisma.siteSetting.findUnique({ where: { key: "auto_resource_price_kes" } });
     const price = Math.max(1, Number(priceSetting?.value || process.env.AUTO_RESOURCE_PRICE_KES || 50));
     const accessToken = generateDownloadToken();
-    const { phone, schoolPrograms, ...input } = parsed.data;
+    const { phone, schoolPrograms, topics, breaks, ...input } = parsed.data;
     const scheme = await prisma.scheme.create({
       data: {
         ...input,
         phone,
         accessToken,
         title: `${input.subject} Scheme of Work – ${input.grade}`,
-        content: buildSchemeContent({ ...input, schoolPrograms }),
+        content: buildSchemeContent({ ...input, schoolPrograms, topics, breaks }),
         price,
         userId: session?.user?.id,
       },
