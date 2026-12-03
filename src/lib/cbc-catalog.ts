@@ -59,6 +59,10 @@ export const AUTOMATION_FEATURES = [
   "CBC grade and learning-area matching", "KICD source-link governance", "KNEC assessment-reference prompts", "School calendar programme scheduling", "Week and exact-day break placement", "Auto-generated weekly outcomes", "Learner-centred activity suggestions", "Competency and value prompts", "Formative assessment suggestions", "Differentiation prompts", "Inclusive education reminders", "Key inquiry question prompts", "Teacher and school metadata", "Set-book/reference selector", "Private draft links", "Free editable previews", "Three-page preview workflow", "Protected Word export", "Protected PDF export", "M-Pesa STK checkout", "Send Money fallback", "Automatic paid-state reconciliation", "Download-centre history", "Download-count tracking", "Receipt generation", "Admin transaction oversight", "Admin material refresh", "Grade-selective generation", "Source trust labels", "Kenya-time dashboard greetings",
 ] as const;
 
+export const ADVANCED_AUTOMATIONS = [
+  "Automatic document cover page", "Term-at-a-glance summary", "Curriculum coverage tracker", "Topic-to-week balancing", "Break-aware week redistribution", "Competency and value rotation", "Cross-curricular connection prompts", "Differentiation level suggestions", "Inclusive-learning adaptation prompts", "Resource and material checklist", "Assessment-evidence rotation", "Teacher reflection prompts", "Learner-support notes", "Page-reference matching", "Repeat table headers on every page", "Alternating table-row readability", "Break-row visual highlighting", "A4 landscape Word layout", "Editable Word paragraph structure", "Print-to-PDF layout mode", "Browser preview zoom mode", "Draft autosave protection", "Undo-friendly content editing", "Clean filename generation", "Download format guidance", "Export metadata and language tags", "Footer and page-number branding", "Source and edition disclaimer", "Document quality checklist",
+] as const;
+
 export const GENERATED_RESOURCE_TYPES = [
   { categorySlug: "lesson-plans", label: "Lesson Plan Pack" },
   { categorySlug: "topical-questions", label: "Topical Assessment Pack" },
