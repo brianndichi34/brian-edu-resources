@@ -8,7 +8,7 @@ const updateSchema = z.object({ orderId: z.string(), status: z.enum(["PAID", "CA
 export async function GET() {
   const { response } = await requireAdmin();
   if (response) return response;
-  const orders = await prisma.order.findMany({ include: { payment: true, items: { include: { document: { select: { title: true } } } } }, orderBy: { createdAt: "desc" }, take: 50 });
+  const orders = await prisma.order.findMany({ include: { payment: true, downloads: { select: { token: true, downloadCount: true, lastDownloadedAt: true, document: { select: { title: true } } } }, items: { include: { document: { select: { title: true } } } } }, orderBy: { createdAt: "desc" }, take: 50 });
   return NextResponse.json({ orders });
 }
 export async function PATCH(req: NextRequest) {

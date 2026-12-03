@@ -54,7 +54,7 @@ export default async function AccountPage() {
   const session = await auth();
   if (!session?.user?.id) redirect("/login?callbackUrl=/account");
 
-  const [user, orders, downloadCount, schemes, generatedMaterials] = await Promise.all([
+  const [user, orders, downloadCount, downloads, schemes, generatedMaterials] = await Promise.all([
     prisma.user.findUnique({
       where: { id: session.user.id },
       select: { name: true, email: true, role: true, createdAt: true },
@@ -73,6 +73,12 @@ export default async function AccountPage() {
       },
     }),
     prisma.download.count({ where: { userId: session.user.id } }),
+    prisma.download.findMany({
+      where: { userId: session.user.id, order: { status: "PAID" } },
+      orderBy: { createdAt: "desc" },
+      take: 8,
+      select: { token: true, downloadCount: true, lastDownloadedAt: true, createdAt: true, document: { select: { title: true, fileFormat: true } }, order: { select: { orderNumber: true } } },
+    }),
     prisma.scheme.findMany({
       where: { userId: session.user.id },
       orderBy: { updatedAt: "desc" },
@@ -160,6 +166,12 @@ export default async function AccountPage() {
               <div className="py-5 text-center"><FileText className="mx-auto h-12 w-12 text-slate-300" /><p className="mt-3 text-slate-500">No schemes yet.</p><Link href="/scheme/create" className="mt-4 inline-flex items-center gap-2 rounded-lg bg-blue-600 px-5 py-3 font-semibold text-white shadow hover:bg-blue-700"><Plus className="h-5 w-5" /> Create your first scheme</Link></div>
             ) : <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">{schemes.map((scheme) => <Link key={scheme.id} href={`/scheme/${scheme.id}?token=${encodeURIComponent(scheme.accessToken)}`} className="rounded-xl border border-slate-100 bg-slate-50 p-4 hover:border-blue-300 hover:bg-blue-50"><p className="font-bold text-slate-900">{scheme.title}</p><p className="mt-1 text-sm text-slate-500">{scheme.grade} · {scheme.subject}</p><span className="mt-3 inline-flex rounded-full bg-white px-2.5 py-1 text-xs font-semibold text-slate-600">{scheme.status}</span></Link>)}</div>}
           </div>
+        </section>
+
+        <section id="downloads" className="mt-8 rounded-2xl border border-emerald-200 bg-white p-5 shadow-sm">
+          <div className="flex flex-col gap-2 sm:flex-row sm:items-end sm:justify-between"><div><p className="text-xs font-bold uppercase tracking-[.18em] text-emerald-600">Paid access</p><h2 className="mt-1 text-xl font-extrabold text-slate-900">Download centre</h2><p className="mt-1 text-sm text-slate-500">Reopen your unlocked Word schemes and purchased CBC resources anytime.</p></div><span className="rounded-full bg-emerald-50 px-3 py-1 text-xs font-bold text-emerald-700">{schemes.filter((scheme) => scheme.status === "PAID").length + downloads.length} unlocked</span></div>
+          {schemes.some((scheme) => scheme.status === "PAID") && <div className="mt-4 grid gap-3 sm:grid-cols-2"><div className="rounded-xl border border-emerald-100 bg-emerald-50 p-4"><p className="text-xs font-bold uppercase tracking-wider text-emerald-700">Word schemes</p>{schemes.filter((scheme) => scheme.status === "PAID").map((scheme) => <div key={scheme.id} className="mt-3 flex flex-wrap items-center justify-between gap-2"><div><p className="font-bold text-slate-900">{scheme.title}</p><p className="text-xs text-slate-600">{scheme.grade} · {scheme.subject}</p></div><div className="flex gap-2"><Link className="rounded-lg bg-white px-3 py-2 text-xs font-bold text-emerald-800" href={`/scheme/${scheme.id}?token=${encodeURIComponent(scheme.accessToken)}`}>Open & edit</Link><a className="rounded-lg bg-emerald-700 px-3 py-2 text-xs font-bold text-white" href={`/api/schemes/${scheme.id}/download?token=${encodeURIComponent(scheme.accessToken)}`}>Word</a></div></div>)}</div></div>}
+          {downloads.length > 0 ? <div className="mt-4 grid gap-3 sm:grid-cols-2">{downloads.map((download) => <div key={download.token} className="rounded-xl border border-slate-200 bg-slate-50 p-4"><div className="flex items-start justify-between gap-3"><div><p className="font-bold text-slate-900">{download.document.title}</p><p className="mt-1 text-xs text-slate-500">{download.document.fileFormat} · Order {download.order.orderNumber}</p></div><span className="rounded-full bg-white px-2 py-1 text-[11px] font-bold text-slate-600">{download.downloadCount} opened</span></div><a className="mt-3 inline-flex rounded-lg bg-blue-600 px-3 py-2 text-xs font-bold text-white" href={`/api/downloads/${download.token}`}>Download again</a></div>)}</div> : <p className="mt-4 rounded-xl border border-dashed border-slate-200 p-4 text-sm text-slate-500">Your purchased resource downloads will appear here after payment confirmation.</p>}
         </section>
 
         <section id="automated-resources" className="mt-8">

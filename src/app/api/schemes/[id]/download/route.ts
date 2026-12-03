@@ -7,8 +7,13 @@ export async function GET(req: NextRequest, { params }: { params: Promise<{ id: 
   const { id } = await params;
   const token = req.nextUrl.searchParams.get("token");
   await ensureSchemeStorage();
-  const scheme = token ? await prisma.scheme.findFirst({ where: { id, accessToken: token } }) : null;
+  let scheme = token ? await prisma.scheme.findFirst({ where: { id, accessToken: token }, include: { order: { select: { status: true, paidAt: true } } } }) : null;
   if (!scheme) return NextResponse.json({ error: "This private scheme link is invalid." }, { status: 404 });
+  if (scheme.status !== "PAID" && scheme.order?.status === "PAID") {
+    const paidAt = scheme.order.paidAt || new Date();
+    await prisma.scheme.update({ where: { id: scheme.id }, data: { status: "PAID", paidAt } });
+    scheme = { ...scheme, status: "PAID", paidAt };
+  }
   if (scheme.status !== "PAID") return NextResponse.json({ error: "Complete payment before downloading this scheme." }, { status: 403 });
   const html = `<!doctype html><html><head><meta charset="utf-8"><title>${scheme.title}</title><style>@page{size:A4 landscape;margin:0.55in}body{font-family:Calibri,Arial,sans-serif;color:#172033;font-size:10pt;line-height:1.15}h1{font-size:20pt;color:#087f73;text-align:center;margin:0 0 12pt}p{margin:0 0 7pt}.note{background:#fff4df;border:1px solid #edc56b;padding:8pt;margin:9pt 0}table{border-collapse:collapse;width:100%;table-layout:fixed;font-size:8.5pt}thead{display:table-header-group}th,td{border:1px solid #7d8b98;padding:5pt;vertical-align:top;word-wrap:break-word}th{background:#087f73;color:#fff;font-weight:700}tr{page-break-inside:avoid}ul{margin:3pt 0 8pt 16pt}</style></head><body>${scheme.content}</body></html>`;
   const header = `<p style="font-family:Calibri,Arial,sans-serif;font-size:9pt;color:#087f73;text-align:center;font-weight:bold">BRIAN TECH EDUCATION · BRIAN EDU RESOURCES | Kenyan CBC Scheme of Work</p>`;
