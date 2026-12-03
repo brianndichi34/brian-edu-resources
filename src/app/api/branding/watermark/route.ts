@@ -1,6 +1,5 @@
-import { NextRequest, NextResponse } from "next/server";
+import { NextResponse } from "next/server";
 import prisma from "@/lib/prisma";
-import { requireAdmin } from "@/lib/admin";
 
 const DEFAULTS = { enabled: true, opacity: 0.045, size: 460 };
 
