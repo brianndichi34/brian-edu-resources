@@ -78,7 +78,7 @@ export function LessonPlanCreator() {
       ]} sections={[
         { title: "Specific learning outcomes", body: draft.outcomes },
         { title: "Learning resources", body: draft.resources },
-        { title: "Lesson development", body: activities.map((item, index) => `${index + 1}. ${item}`).join("\\n") },
+        { title: "Lesson development", body: activities.map((item, index) => `${index + 1}. ${item}`).join("\n") },
         { title: "Assessment", body: draft.assessment },
         { title: "Teacher reflection", body: draft.reflection },
       ]} /><LessonPlanPreview draft={draft} activities={activities} /></div> : <div className="card grid gap-5 p-5 sm:grid-cols-2 sm:p-8">
