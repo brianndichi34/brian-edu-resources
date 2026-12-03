@@ -109,6 +109,8 @@ export default async function AccountPage() {
   const firstName = user.name?.trim().split(/\s+/)[0] || "Educator";
   const paidOrders = orders.filter((order) => order.status === "PAID").length;
   const initials = (user.name || "BE").split(/\s+/).map((part) => part[0]).join("").slice(0, 2).toUpperCase();
+  const currentHour = new Date().getHours();
+  const greeting = currentHour < 12 ? "morning" : currentHour < 17 ? "afternoon" : "evening";
 
   return (
     <div className="min-h-screen bg-[#f4f6fb] pb-24">
@@ -130,7 +132,7 @@ export default async function AccountPage() {
         <section className="flex items-start justify-between gap-4">
           <div>
             <p className="text-sm text-slate-500">Welcome back to your dashboard</p>
-            <h1 className="mt-1 text-3xl font-extrabold tracking-tight text-slate-900 sm:text-4xl">Good {new Intl.DateTimeFormat("en-KE", { hour: "numeric" }).format(new Date()).includes("PM") ? "afternoon" : "morning"}, {firstName}.</h1>
+            <h1 className="mt-1 text-3xl font-extrabold tracking-tight text-slate-900 sm:text-4xl">Good {greeting}, {firstName}.</h1>
           </div>
           <div className="hidden h-12 w-12 shrink-0 items-center justify-center rounded-full bg-blue-600 text-sm font-bold text-white sm:flex">{initials}</div>
         </section>

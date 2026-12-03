@@ -1,9 +1,11 @@
 import { NextRequest, NextResponse } from "next/server";
 import { z } from "zod";
 import prisma from "@/lib/prisma";
+import { ensureSchemeStorage } from "@/lib/scheme-storage";
 
 async function findScheme(id: string, token: string | null) {
   if (!token) return null;
+  await ensureSchemeStorage();
   return prisma.scheme.findFirst({ where: { id, accessToken: token } });
 }
 

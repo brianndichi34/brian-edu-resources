@@ -1,9 +1,11 @@
 import { NextRequest, NextResponse } from "next/server";
 import prisma from "@/lib/prisma";
+import { ensureSchemeStorage } from "@/lib/scheme-storage";
 
 export async function GET(req: NextRequest, { params }: { params: Promise<{ id: string }> }) {
   const { id } = await params;
   const token = req.nextUrl.searchParams.get("token");
+  await ensureSchemeStorage();
   const scheme = token ? await prisma.scheme.findFirst({ where: { id, accessToken: token } }) : null;
   if (!scheme) return NextResponse.json({ error: "This private scheme link is invalid." }, { status: 404 });
   if (scheme.status !== "PAID") return NextResponse.json({ error: "Complete payment before downloading this scheme." }, { status: 403 });
