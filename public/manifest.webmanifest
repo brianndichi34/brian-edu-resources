@@ -8,6 +8,6 @@
   "theme_color": "#08D5D5",
   "lang": "en-KE",
   "icons": [
-    { "src": "/brand/brian-tech-education-app-icon.png", "sizes": "2048x2048", "type": "image/png", "purpose": "any maskable" }
+    { "src": "/brand/brian-tech-education-app-icon.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "any maskable" }
   ]
 }
