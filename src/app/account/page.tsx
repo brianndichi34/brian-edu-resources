@@ -109,7 +109,7 @@ export default async function AccountPage() {
   const firstName = user.name?.trim().split(/\s+/)[0] || "Educator";
   const paidOrders = orders.filter((order) => order.status === "PAID").length;
   const initials = (user.name || "BE").split(/\s+/).map((part) => part[0]).join("").slice(0, 2).toUpperCase();
-  const currentHour = new Date().getHours();
+  const currentHour = Number(new Intl.DateTimeFormat("en-KE", { timeZone: "Africa/Nairobi", hour: "2-digit", hour12: false }).format(new Date()));
   const greeting = currentHour < 12 ? "morning" : currentHour < 17 ? "afternoon" : "evening";
 
   return (
