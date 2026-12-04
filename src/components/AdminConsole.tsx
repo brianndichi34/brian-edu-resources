@@ -1,8 +1,9 @@
 "use client";
 
-import { useEffect, useState } from "react";
-import { GENERATED_GRADES } from "@/lib/cbc-catalog";
+import { useEffect, useMemo, useState } from "react";
+import { GENERATED_GRADES, GENERATED_RESOURCE_TYPES } from "@/lib/cbc-catalog";
 import Link from "next/link";
+import { useRouter } from "next/navigation";
 
 type Option = { id: string; name: string; slug?: string };
 type Order = { id: string; orderNumber: string; email: string | null; phone: string; totalAmount: number; status: string; createdAt: string; paidAt: string | null; payment: { status: string; mpesaReceipt: string | null; checkoutRequestId: string | null; resultDesc: string | null } | null; items: { document: { title: string } }[]; downloads?: { token: string; downloadCount: number; lastDownloadedAt: string | null; document: { title: string } }[] };
@@ -27,6 +28,10 @@ export function AdminConsole({ categories, grades, subjects, generatedMaterials 
   const [lastPaymentError, setLastPaymentError] = useState("");
   const [lastPaymentErrorAt, setLastPaymentErrorAt] = useState<string | null>(null);
   const [testingPayment, setTestingPayment] = useState(false);
+  const [selectedTypes, setSelectedTypes] = useState<string[]>(GENERATED_RESOURCE_TYPES.map((item) => item.categorySlug));
+  const [materialFilter, setMaterialFilter] = useState("all");
+  const router = useRouter();
+  const visibleMaterials = useMemo(() => materialFilter === "all" ? generatedMaterials : generatedMaterials.filter((material) => material.category.name.toLowerCase().includes(materialFilter)), [generatedMaterials, materialFilter]);
 
   async function load() {
     const [ordersResponse, settingsResponse] = await Promise.all([
@@ -51,23 +56,30 @@ export function AdminConsole({ categories, grades, subjects, generatedMaterials 
     setSelectedGrades((current) => current.includes(slug) ? current.filter((item) => item !== slug) : [...current, slug]);
   }
 
+  function toggleType(slug: string) {
+    setSelectedTypes((current) => current.includes(slug) ? current.filter((item) => item !== slug) : [...current, slug]);
+  }
+
   async function refresh() {
     setError("");
     setNotice("");
-    if (selectedGrades.length === 0) {
-      setError("Select at least one grade before generating materials.");
+    if (selectedGrades.length === 0 || selectedTypes.length === 0) {
+      setError("Select at least one grade and one material type before generating materials.");
       return;
     }
     setBusy(true);
     const response = await fetch("/api/admin/materials/refresh", {
       method: "POST",
       headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ grades: selectedGrades, price: Number(autoPrice) }),
+      body: JSON.stringify({ grades: selectedGrades, types: selectedTypes, price: Number(autoPrice) }),
     });
     const data = await response.json().catch(() => ({}));
     setBusy(false);
     if (!response.ok) setError(data.error || "Automatic material generation failed.");
-    else setNotice(`${data.refreshed} CBC-aligned drafts generated or updated for ${data.year}.`);
+    else {
+      setNotice(`${data.refreshed} CBC-aligned drafts generated or updated for ${data.year}.`);
+      router.refresh();
+    }
   }
 
   async function saveSettings() {
@@ -129,7 +141,7 @@ export function AdminConsole({ categories, grades, subjects, generatedMaterials 
           <p className="text-xs font-bold uppercase tracking-wider text-teal-600">Automatic content</p>
           <h2 className="mt-2 text-xl font-bold">Generate CBC draft materials</h2>
           <p className="mt-2 text-sm leading-6 text-slate-600">
-            Choose the junior-school grades and generate original lesson-plan and topical-assessment packs across the registered CBC learning areas. Existing generated drafts are updated rather than duplicated.
+            Choose the grades and material types below. The portal automatically creates or refreshes schemes of work, lesson plans, teaching notes and topical assessments across the supported Kenyan CBC learning areas. Existing generated drafts are updated rather than duplicated.
           </p>
           <div className="mt-5 rounded-xl border border-teal-100 bg-teal-50 p-4">
             <div className="flex flex-wrap items-center justify-between gap-3">
@@ -147,6 +159,11 @@ export function AdminConsole({ categories, grades, subjects, generatedMaterials 
                 </label>
               ))}
             </div>
+          </div>
+          <div className="mt-4 rounded-xl border border-orange-100 bg-orange-50 p-4">
+            <div className="flex flex-wrap items-center justify-between gap-3"><p className="text-sm font-bold text-slate-800">Choose automatic material types</p><button type="button" className="text-xs font-semibold text-orange-800" onClick={() => setSelectedTypes(GENERATED_RESOURCE_TYPES.map((item) => item.categorySlug))}>Select all</button></div>
+            <div className="mt-3 grid gap-2 sm:grid-cols-2">{GENERATED_RESOURCE_TYPES.map((item) => <label key={item.categorySlug} className="flex cursor-pointer items-center gap-2 rounded-lg bg-white px-3 py-2 text-sm font-medium text-slate-700 shadow-sm"><input type="checkbox" checked={selectedTypes.includes(item.categorySlug)} onChange={() => toggleType(item.categorySlug)} />{item.label}</label>)}</div>
+            <p className="mt-3 text-xs text-orange-900">Automatic drafts use a transparent deterministic CBC engine and remain teacher-review drafts, not official KICD/KNEC publications. A live Claude or Manus provider is not assumed unless configured by the deployment.</p>
           </div>
           <div className="mt-4 flex flex-col gap-3 sm:flex-row">
             <label className="flex-1 text-sm font-medium text-slate-700">Price in KES<input className="input mt-1" type="number" min="0" value={autoPrice} onChange={(event) => setAutoPrice(event.target.value)} aria-label="Generated resource price" /></label>
@@ -184,12 +201,12 @@ export function AdminConsole({ categories, grades, subjects, generatedMaterials 
         {categories.length === 0 || grades.length === 0 ? <p className="mt-3 text-sm font-medium text-rose-700">The catalog could not be initialized. Refresh the page and check the production database connection.</p> : <p className="mt-3 text-xs text-slate-500">{categories.length} categories, {grades.length} grades and {subjects.length} learning areas available.</p>}
       </section>
 
-      <section className="card overflow-hidden">
+      <section id="generated-library" className="card overflow-hidden">
         <div className="flex flex-col gap-2 border-b border-slate-200 p-6 sm:flex-row sm:items-end sm:justify-between">
           <div><p className="text-xs font-bold uppercase tracking-wider text-teal-600">Generated library</p><h2 className="mt-2 text-xl font-bold">Automatically generated materials</h2><p className="mt-2 text-sm text-slate-600">Open and review the CBC drafts currently stored in the marketplace.</p></div>
-          <span className="text-sm font-semibold text-slate-500">{generatedMaterials.length} stored</span>
+          <div className="flex flex-wrap items-center gap-2"><select className="input py-2 text-xs" value={materialFilter} onChange={(event) => setMaterialFilter(event.target.value)} aria-label="Filter generated materials"><option value="all">All automatic materials</option><option value="scheme">Schemes of Work</option><option value="lesson">Lesson Plans</option><option value="note">Teaching Notes</option><option value="topical">Topical Assessments</option></select><span className="text-sm font-semibold text-slate-500">{visibleMaterials.length} shown · {generatedMaterials.length} stored</span></div>
         </div>
-        {generatedMaterials.length === 0 ? <div className="p-6 text-sm text-slate-600">No generated materials are stored yet. Select Grade 7–9 above and click <strong>Generate selected materials</strong>.</div> : <div className="grid gap-3 p-5 sm:grid-cols-2 lg:grid-cols-3">{generatedMaterials.map((material) => <div key={material.id} className="rounded-xl border border-slate-200 p-4"><div className="flex flex-wrap gap-1.5"><span className="rounded-full bg-teal-50 px-2 py-0.5 text-xs font-semibold text-teal-800">{material.grade.name}</span><span className="rounded-full bg-orange-50 px-2 py-0.5 text-xs font-semibold text-orange-800">{material.category.name}</span></div><h3 className="mt-3 line-clamp-2 font-semibold text-slate-900">{material.title}</h3><p className="mt-1 text-sm text-slate-500">{material.subject?.name || "All learning areas"} · KES {material.price.toLocaleString("en-KE")}</p><p className="mt-2 text-xs text-slate-400">{material.lastRefreshedAt ? `Refreshed ${new Date(material.lastRefreshedAt).toLocaleDateString("en-KE")}` : "Not refreshed yet"}</p><Link href={`/documents/${material.slug}`} className="mt-3 inline-flex text-sm font-semibold text-teal-700 hover:text-teal-900">Open material →</Link></div>)}</div>}
+        {generatedMaterials.length === 0 ? <div className="p-6 text-sm text-slate-600">No generated materials are stored yet. Select grades and types above, then click <strong>Generate selected materials</strong>.</div> : visibleMaterials.length === 0 ? <div className="p-6 text-sm text-slate-600">No stored materials match this filter.</div> : <div className="grid gap-3 p-5 sm:grid-cols-2 lg:grid-cols-3">{visibleMaterials.map((material) => <div key={material.id} className="rounded-xl border border-slate-200 p-4"><div className="flex flex-wrap gap-1.5"><span className="rounded-full bg-teal-50 px-2 py-0.5 text-xs font-semibold text-teal-800">{material.grade.name}</span><span className="rounded-full bg-orange-50 px-2 py-0.5 text-xs font-semibold text-orange-800">{material.category.name}</span></div><h3 className="mt-3 line-clamp-2 font-semibold text-slate-900">{material.title}</h3><p className="mt-1 text-sm text-slate-500">{material.subject?.name || "All learning areas"} · KES {material.price.toLocaleString("en-KE")}</p><p className="mt-2 text-xs text-slate-400">{material.lastRefreshedAt ? `Refreshed ${new Date(material.lastRefreshedAt).toLocaleString("en-KE")}` : "Not refreshed yet"}</p><Link href={`/documents/${material.slug}`} className="mt-3 inline-flex text-sm font-semibold text-teal-700 hover:text-teal-900">Open material →</Link></div>)}</div>}
       </section>
 
       <section className="card overflow-hidden">

@@ -29,7 +29,7 @@ export const CBC_SOURCE_REGISTRY: Array<{ name: string; url: string; trust: Sour
 export const JUNIOR_SCHOOL_LEARNING_AREAS = [
   "English", "Kiswahili", "Mathematics", "Integrated Science", "Social Studies", "Agriculture",
   "Pre-Technical Studies", "Creative Arts and Sports", "Christian Religious Education",
-  "Islamic Religious Education", "Hindu Religious Education", "Arabic", "French", "German", "Mandarin",
+  "Islamic Religious Education", "Hindu Religious Education", "Arabic", "French",
 ] as const;
 
 export type ReferenceBook = { title: string; publisher: string; levels: string; note: string };
@@ -51,8 +51,6 @@ export const REFERENCE_BOOKS_BY_SUBJECT: Record<string, ReferenceBook[]> = {
   "Hindu Religious Education": [series("Hindu Religious Education Learner's Book", "KLB", "Grade 4–9"), series("HRE Teacher Reference", "Moran", "Grade 4–9")],
   Arabic: [series("Arabic for Schools", "Oxford / East Africa", "Grade 1–9"), series("Spotlight Arabic", "Longhorn", "Grade 4–9")],
   French: [series("Français pour les écoles", "Oxford / East Africa", "Grade 4–9"), series("Spotlight French", "Longhorn", "Grade 4–9")],
-  German: [series("Deutsch für Schulen", "Oxford / East Africa", "Grade 4–9"), series("German for Kenyan Schools", "Moran", "Grade 7–9")],
-  Mandarin: [series("Mandarin for Schools", "Oxford / East Africa", "Grade 4–9"), series("Chinese Language Basics", "Moran", "Grade 7–9")],
 };
 
 export const AUTOMATION_FEATURES = [
@@ -64,7 +62,9 @@ export const ADVANCED_AUTOMATIONS = [
 ] as const;
 
 export const GENERATED_RESOURCE_TYPES = [
+  { categorySlug: "schemes-of-work", label: "Scheme of Work Pack" },
   { categorySlug: "lesson-plans", label: "Lesson Plan Pack" },
+  { categorySlug: "teachers-notes", label: "Teaching Notes Pack" },
   { categorySlug: "topical-questions", label: "Topical Assessment Pack" },
 ] as const;
 

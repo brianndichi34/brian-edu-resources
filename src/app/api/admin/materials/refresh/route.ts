@@ -7,7 +7,7 @@ export async function POST(req: NextRequest) {
   if (response) return response;
   try {
     const body = await req.json().catch(() => ({}));
-    const result = await refreshGeneratedMaterials(prisma, { grades: Array.isArray(body.grades) ? body.grades : undefined, price: Number.isFinite(body.price) ? Number(body.price) : undefined });
+    const result = await refreshGeneratedMaterials(prisma, { grades: Array.isArray(body.grades) ? body.grades : undefined, types: Array.isArray(body.types) ? body.types : undefined, price: Number.isFinite(body.price) ? Number(body.price) : undefined });
     return NextResponse.json({ success: true, ...result });
   } catch (error) {
     console.error("[admin/materials/refresh]", error);

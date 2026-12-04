@@ -5,7 +5,7 @@ export const CBC_SUBJECTS = [
   "English", "Kiswahili", "Mathematics", "Integrated Science", "Science and Technology",
   "Social Studies", "Agriculture", "Pre-Technical Studies", "Creative Arts and Sports",
   "Christian Religious Education", "Islamic Religious Education", "Home Science", "Business Studies",
-  "Computer Studies", "Health Education", "Indigenous Language", "French", "German", "Arabic",
+  "Computer Studies", "Health Education", "Indigenous Language", "French", "Arabic",
 ] as const;
 
 const esc = (value: string) => value.replace(/[&<>"']/g, (char) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[char] || char));
