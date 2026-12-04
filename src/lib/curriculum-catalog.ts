@@ -79,6 +79,72 @@ export const CURRICULUM_OUTLINES: CurriculumOutline[] = [
 
 export const CURRICULUM_DESIGN_INDEX_URL = KICD;
 
+const READY_STRANDS_BY_SUBJECT: Record<string, CurriculumStrand[]> = {
+  English: [
+    { name: "Listening and Speaking", subStrands: [{ name: "Pronunciation and intonation", topic: "Clear oral expression" }, { name: "Conversation", topic: "Turn-taking and active listening" }] },
+    { name: "Reading", subStrands: [{ name: "Comprehension", topic: "Reading for meaning" }, { name: "Fluency", topic: "Reading with accuracy and expression" }] },
+    { name: "Writing", subStrands: [{ name: "Grammar in use", topic: "Using language structures" }, { name: "Guided and free writing", topic: "Writing organised texts" }] },
+  ],
+  Kiswahili: [
+    { name: "Kusikiliza na Kuzungumza", subStrands: [{ name: "Matamshi", topic: "Kutamka maneno kwa usahihi" }, { name: "Mazungumzo", topic: "Kushiriki katika mazungumzo" }] },
+    { name: "Kusoma", subStrands: [{ name: "Ufahamu", topic: "Kusoma na kuelewa" }, { name: "Msamiati", topic: "Kutumia msamiati katika muktadha" }] },
+    { name: "Kuandika", subStrands: [{ name: "Sarufi", topic: "Kutumia kanuni za sarufi" }, { name: "Insha", topic: "Kuandika matini zilizopangwa" }] },
+  ],
+  Mathematics: [
+    { name: "Numbers", subStrands: [{ name: "Integers", topic: "Operations with integers" }, { name: "Fractions, decimals and percentages", topic: "Converting and calculating with fractions, decimals and percentages" }, { name: "Ratio, rate and proportion", topic: "Applying ratio and proportion" }] },
+    { name: "Algebra", subStrands: [{ name: "Algebraic expressions", topic: "Simplifying algebraic expressions" }, { name: "Linear equations", topic: "Solving linear equations" }, { name: "Sequences", topic: "Describing number patterns" }] },
+    { name: "Measurement", subStrands: [{ name: "Length, area and volume", topic: "Measuring and calculating derived quantities" }, { name: "Time and money", topic: "Solving time and financial problems" }] },
+    { name: "Geometry", subStrands: [{ name: "Angles and plane figures", topic: "Properties of angles and figures" }, { name: "Three-dimensional objects", topic: "Properties and nets of solids" }] },
+    { name: "Data Handling and Probability", subStrands: [{ name: "Data representation", topic: "Representing and interpreting data" }, { name: "Chance and probability", topic: "Describing likelihood" }] },
+  ],
+  "Science and Technology": [
+    { name: "Living Things", subStrands: [{ name: "Cells and organisation", topic: "Structure and functions of living systems" }, { name: "Health and reproduction", topic: "Healthy living" }] },
+    { name: "Matter and Materials", subStrands: [{ name: "Properties of matter", topic: "Investigating materials" }, { name: "Changes in matter", topic: "Physical and chemical changes" }] },
+    { name: "Energy and Force", subStrands: [{ name: "Forms of energy", topic: "Energy transformations" }, { name: "Forces and motion", topic: "Effects of forces" }] },
+  ],
+  "Integrated Science": [
+    { name: "Mixtures, Elements and Compounds", subStrands: [{ name: "Mixtures", topic: "Separation of mixtures" }, { name: "Elements", topic: "Properties of elements" }, { name: "Compounds", topic: "Formation and uses of compounds" }] },
+    { name: "Living Things and their Environment", subStrands: [{ name: "The Cell", topic: "Cell structure and functions" }, { name: "Reproduction", topic: "Reproduction in plants and animals" }] },
+    { name: "Force and Energy", subStrands: [{ name: "Pressure", topic: "Pressure in fluids" }, { name: "Transformation of Energy", topic: "Energy transformations" }] },
+  ],
+  "Social Studies": [
+    { name: "Citizenship and Governance", subStrands: [{ name: "Rights and responsibilities", topic: "Responsible citizenship" }, { name: "National values", topic: "Values in community life" }] },
+    { name: "People and Relationships", subStrands: [{ name: "Family and community", topic: "Changing relationships" }, { name: "Culture", topic: "Cultural diversity" }] },
+    { name: "Environment and Resources", subStrands: [{ name: "Physical environment", topic: "Human interaction with the environment" }, { name: "Resources", topic: "Sustainable resource use" }] },
+  ],
+  Agriculture: [
+    { name: "Conservation of Resources", subStrands: [{ name: "Soil and water conservation", topic: "Conservation practices" }, { name: "Agro-biodiversity", topic: "Conserving agricultural biodiversity" }] },
+    { name: "Crop Production", subStrands: [{ name: "Land preparation", topic: "Preparing land for production" }, { name: "Crop management", topic: "Managing crops sustainably" }] },
+    { name: "Livestock Production", subStrands: [{ name: "Animal nutrition", topic: "Feeding livestock" }, { name: "Animal health", topic: "Maintaining healthy livestock" }] },
+  ],
+  "Pre-Technical Studies": [
+    { name: "Foundations of Pre-Technical Studies", subStrands: [{ name: "Safety in the workshop", topic: "Workshop safety practices" }, { name: "Materials and tools", topic: "Selecting and caring for tools" }] },
+    { name: "Communication and Production", subStrands: [{ name: "Technical drawing", topic: "Basic technical drawing" }, { name: "Entrepreneurship", topic: "Identifying production opportunities" }] },
+  ],
+  "Creative Arts and Sports": [
+    { name: "Performing Arts", subStrands: [{ name: "Music", topic: "Creating and performing music" }, { name: "Drama", topic: "Communicating through drama" }] },
+    { name: "Visual Arts", subStrands: [{ name: "Drawing and design", topic: "Creating visual compositions" }, { name: "Crafts", topic: "Making useful and decorative objects" }] },
+    { name: "Sports and Games", subStrands: [{ name: "Athletics", topic: "Developing movement skills" }, { name: "Team games", topic: "Applying rules and teamwork" }] },
+  ],
+  "Christian Religious Education": [{ name: "The Bible", subStrands: [{ name: "The Word of God", topic: "Using the Bible in daily life" }, { name: "Biblical teachings", topic: "Applying biblical values" }] }, { name: "Christian Living", subStrands: [{ name: "Values and relationships", topic: "Living responsibly with others" }, { name: "Stewardship", topic: "Caring for creation" }] }],
+  "Islamic Religious Education": [{ name: "Qur'an and Hadith", subStrands: [{ name: "Qur'anic teachings", topic: "Applying Qur'anic guidance" }, { name: "Hadith", topic: "Learning from prophetic traditions" }] }, { name: "Islamic Practices and Values", subStrands: [{ name: "Worship", topic: "Practising acts of worship" }, { name: "Moral values", topic: "Living Islamic values" }] }],
+  "Hindu Religious Education": [{ name: "Beliefs and Teachings", subStrands: [{ name: "Sacred texts", topic: "Learning from Hindu teachings" }, { name: "Values", topic: "Applying values in daily life" }] }, { name: "Hindu Practices", subStrands: [{ name: "Worship and festivals", topic: "Understanding practices and festivals" }, { name: "Family and community", topic: "Living responsibly" }] }],
+  "Home Science": [{ name: "Nutrition and Health", subStrands: [{ name: "Food and nutrition", topic: "Making healthy food choices" }, { name: "Personal health", topic: "Maintaining personal wellbeing" }] }, { name: "Resources and Enterprise", subStrands: [{ name: "Clothing", topic: "Caring for clothing" }, { name: "Home management", topic: "Managing household resources" }] }],
+  "Business Studies": [{ name: "Business and Entrepreneurship", subStrands: [{ name: "Business ideas", topic: "Identifying business opportunities" }, { name: "Records and finance", topic: "Keeping simple business records" }] }, { name: "Markets and Consumers", subStrands: [{ name: "Trade", topic: "Understanding buying and selling" }, { name: "Consumer rights", topic: "Making informed choices" }] }],
+  "Computer Studies": [{ name: "Digital Literacy", subStrands: [{ name: "Computer systems", topic: "Using computer components" }, { name: "Files and applications", topic: "Managing digital work" }] }, { name: "Programming and Problem Solving", subStrands: [{ name: "Algorithms", topic: "Creating step-by-step solutions" }, { name: "Coding", topic: "Building simple programmes" }] }],
+  "Health Education": [{ name: "Personal Health", subStrands: [{ name: "Hygiene", topic: "Practising personal hygiene" }, { name: "Safety", topic: "Making safe choices" }] }, { name: "Relationships and Wellbeing", subStrands: [{ name: "Mental wellbeing", topic: "Supporting emotional wellbeing" }, { name: "Healthy relationships", topic: "Building respectful relationships" }] }],
+  "Indigenous Language": [{ name: "The Home", subStrands: [{ name: "People and objects at home", topic: "Oral language at home" }, { name: "Activities at home", topic: "Describing home activities" }] }, { name: "The School", subStrands: [{ name: "People at school", topic: "Naming people at school" }, { name: "School activities", topic: "Talking about school activities" }] }],
+  French: [{ name: "Listening and Speaking", subStrands: [{ name: "Greetings and introductions", topic: "Using basic expressions" }, { name: "Everyday communication", topic: "Communicating in familiar situations" }] }, { name: "Reading and Writing", subStrands: [{ name: "Vocabulary", topic: "Reading familiar words" }, { name: "Simple texts", topic: "Writing short messages" }] }],
+  German: [{ name: "Hören und Sprechen", subStrands: [{ name: "Begrüßungen", topic: "Using greetings" }, { name: "Alltagssprache", topic: "Communicating in familiar situations" }] }, { name: "Lesen und Schreiben", subStrands: [{ name: "Wortschatz", topic: "Reading familiar words" }, { name: "Kurze Texte", topic: "Writing short texts" }] }],
+  Arabic: [{ name: "Listening and Speaking", subStrands: [{ name: "Greetings", topic: "Using everyday expressions" }, { name: "Conversation", topic: "Speaking in familiar situations" }] }, { name: "Reading and Writing", subStrands: [{ name: "Letters and words", topic: "Reading Arabic words" }, { name: "Simple sentences", topic: "Writing simple sentences" }] }],
+};
+
 export function getCurriculumOutline(grade: string, subject: string) {
-  return CURRICULUM_OUTLINES.find((outline) => outline.grade === grade && outline.subject === subject);
+  return CURRICULUM_OUTLINES.find((outline) => outline.grade === grade && outline.subject === subject) || {
+    grade,
+    subject,
+    sourceUrl: CURRICULUM_DESIGN_INDEX_URL,
+    sourceLabel: "KICD curriculum design index — verify the current edition",
+    strands: READY_STRANDS_BY_SUBJECT[subject] || [{ name: "Curriculum strand", subStrands: [{ name: "Substrand to be confirmed", topic: "Select and verify from the current KICD design" }] }],
+  };
 }
